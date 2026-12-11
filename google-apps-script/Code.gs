@@ -5,6 +5,7 @@
  * Passo a passo completo no README.md. Resumo:
  *  1. Preencha CLIENT_ID e USUARIOS abaixo.
  *  2. Configurações do projeto → Fuso horário: America/Sao_Paulo.
+ *  2b. (opcional) Preencha INVESTIMENTOS e rode setup() para autorizar a planilha de investimentos.
  *  3. Implantar → Nova implantação (ou Gerenciar implantações → Nova versão)
  *       Tipo: App da Web | Executar como: Eu | Quem pode acessar: Qualquer pessoa
  *
@@ -29,6 +30,14 @@ const USUARIOS = {
 const MIGRAR_ABA_ANTIGA_PARA = 'seu-email@gmail.com';
 const ABA_ANTIGA = 'Registros';
 
+// Investimentos (opcional): planilha e aba onde ficam os lançamentos de investimento de cada pessoa.
+// Quem não estiver aqui não vê a parte de investimentos no app.
+// O ID da planilha está na URL dela: docs.google.com/spreadsheets/d/<ID>/edit
+// Depois de preencher, rode setup() de novo pelo editor para autorizar o acesso à outra planilha.
+const INVESTIMENTOS = {
+  'seu-email@gmail.com': { planilha: 'COLE-AQUI-O-ID-DA-PLANILHA-DE-INVESTIMENTOS', aba: 'Lançamentos v2' }
+};
+
 // Por quantos dias o celular fica logado sem pedir login de novo (renova sozinho com o uso)
 const SESSAO_DIAS = 180;
 
@@ -36,12 +45,15 @@ const SESSAO_DIAS = 180;
 
 // Versão do script: o app avisa quando a publicada for mais antiga que a que ele espera.
 // Aumente junto com SCRIPT_MIN no index.html sempre que o script ganhar campos novos.
-const SCRIPT_VERSAO = 6;
+const SCRIPT_VERSAO = 7;
 
 const HEADERS = ['ID', 'Data', 'Descrição', 'Tipo', 'Categoria', 'Valor', 'Criado em', 'Situação', 'Avisos',
                  'Forma', 'Cartão', 'Vencimento da fatura', 'Parcela', 'Grupo da parcela', 'Recorrente'];
 const COL_SITUACAO = 8; // coluna H (H em diante: Situação, Avisos, Forma, Cartão, Vencimento da fatura)
 const AVISO_NOMES = { vespera: 'Dia anterior', dia: 'No dia' };
+const INV_HEADERS = ['Data', 'Ativo', 'Banco', 'Tipo', 'Operação', 'Qtd', 'Preço Unit.', 'Taxas', 'Total', 'Moeda',
+                     'Total R$', 'Mexe na conta', 'Observação', 'ID'];
+const INV_OPS = ['Compra', 'Venda', 'Rendimento', 'Retirada', 'Taxa', 'Desdobramento'];
 const FORMAS = { pix: 'Pix', credito: 'Crédito', debito: 'Débito', boleto: 'Boleto', dinheiro: 'Dinheiro', fatura: 'Fatura do cartão' };
 
 /* ---------- Endpoints ---------- */
@@ -70,14 +82,29 @@ function doPost(e) {
     lock.waitLock(15000);
     try {
       const sh = sheetFor_(user);
-      if (action === 'list') return json_({ ok: true, user: user, versao: SCRIPT_VERSAO, cartoes: getCartoes_(user), records: list_(sh) });
+      if (action === 'list') {
+        const out = { ok: true, user: user, versao: SCRIPT_VERSAO, cartoes: getCartoes_(user), records: list_(sh) };
+        if (body.inv) {
+          try { out.inv = invList_(user); }          // null = esta pessoa não usa investimentos
+          catch (err) { out.inv = null; out.invErro = String(err && err.message || err); }
+        }
+        return json_(out);
+      }
       if (action === 'cartoes') return json_({ ok: true, cartoes: setCartoes_(user, body.cartoes) });
       if (action === 'add' || action === 'update') return json_(Object.assign({ ok: true }, upsert_(sh, body.record || {})));
       if (action === 'delete') return json_(Object.assign({ ok: true }, delete_(sh, body.record || {})));
       // várias alterações numa chamada só (ex.: as parcelas de uma compra)
       if (action === 'batch') {
         const ops = Array.isArray(body.ops) ? body.ops.slice(0, 60) : [];
+        let ish = null;
         const results = ops.map(function (op) {
+          if (op.kind === 'inv') {                     // lançamento de investimento (outra planilha)
+            ish = ish || invSheet_(user);
+            if (!ish) throw new Error('Investimentos não configurados para ' + user.email + ' no script');
+            if (op.action === 'delete') return invDelete_(ish, op.record || {});
+            if (op.action === 'add' || op.action === 'update') return invUpsert_(ish, op.record || {});
+            throw new Error('Ação desconhecida no lote');
+          }
           if (op.action === 'delete') return delete_(sh, op.record || {});
           if (op.action === 'add' || op.action === 'update') return upsert_(sh, op.record || {});
           throw new Error('Ação desconhecida no lote');
@@ -305,6 +332,107 @@ function list_(sh) {
   return out;
 }
 
+/* ---------- Investimentos ---------- */
+// Colunas: A Data · B Ativo · C Banco · D Tipo · E Operação · F Qtd · G Preço Unit. · H Taxas · I Total (moeda do ativo)
+//          J Moeda · K Total R$ · L Mexe na conta · M Observação · N ID
+function invConf_(user) {
+  for (const k in INVESTIMENTOS) if (k.toLowerCase() === user.email) return INVESTIMENTOS[k];
+  return null;
+}
+
+function invSheet_(user) {
+  const c = invConf_(user);
+  if (!c || !c.planilha || c.planilha.indexOf('COLE-AQUI') === 0) return null;
+  const ss = SpreadsheetApp.openById(c.planilha);
+  let sh = ss.getSheetByName(c.aba || 'Lançamentos v2');
+  if (!sh) {
+    sh = ss.insertSheet(c.aba || 'Lançamentos v2');
+    sh.appendRow(INV_HEADERS);
+    sh.setFrozenRows(1);
+    sh.getRange(1, 1, 1, INV_HEADERS.length).setFontWeight('bold');
+  }
+  return sh;
+}
+
+function invList_(user) {
+  const sh = invSheet_(user);
+  if (!sh) return null;
+  const last = sh.getLastRow();
+  if (last < 2) return [];
+  const tz = Session.getScriptTimeZone();
+  const values = sh.getRange(2, 1, last - 1, INV_HEADERS.length).getValues();
+  const num = function (v) { const n = Number(v); return isFinite(n) ? n : 0; };
+  const out = [];
+  values.forEach(function (row, i) {
+    if (!row[1]) return; // sem ativo = linha vazia
+    if (!row[13]) {      // linha digitada à mão: ganha um ID para o app poder editar
+      row[13] = Utilities.getUuid();
+      sh.getRange(i + 2, 14).setValue(row[13]);
+    }
+    const d = row[0];
+    const k = Number(row[10]);
+    out.push({
+      id: String(row[13]),
+      data: d instanceof Date ? Utilities.formatDate(d, tz, 'yyyy-MM-dd') : String(d),
+      ativo: String(row[1]).trim(), banco: String(row[2] || '').trim(), tipo: String(row[3] || '').trim(),
+      op: String(row[4] || '').trim(), qtd: num(row[5]), preco: num(row[6]), taxas: num(row[7]), total: num(row[8]),
+      moeda: String(row[9] || 'BRL').trim().toUpperCase() || 'BRL',
+      totalBrl: row[10] === '' || !isFinite(k) ? null : k,
+      mexe: /^s/i.test(String(row[11] || '').trim()),
+      obs: String(row[12] || '')
+    });
+  });
+  return out;
+}
+
+function invUpsert_(sh, r) {
+  const id = String(r.id || '').trim();
+  const data = String(r.data || '');
+  const ativo = String(r.ativo || '').trim().slice(0, 60);
+  const op = INV_OPS.filter(function (o) { return o.toLowerCase() === String(r.op || '').toLowerCase(); })[0];
+  const n = function (v) { const x = Number(v); if (!isFinite(x)) throw new Error('Número inválido'); return x; };
+  const qtd = n(r.qtd || 0), preco = n(r.preco || 0), taxas = n(r.taxas || 0);
+  const moeda = /^[A-Za-z]{3,5}$/.test(String(r.moeda || '')) ? String(r.moeda).toUpperCase() : 'BRL';
+  if (!id) throw new Error('ID ausente');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) throw new Error('Data inválida');
+  if (!ativo) throw new Error('Ativo vazio');
+  if (!op) throw new Error('Operação inválida');
+  const total = Math.round((qtd * preco + taxas) * 100) / 100;
+
+  let row = findInvRow_(sh, id);
+  const isNew = row < 0;
+  if (isNew) row = sh.getLastRow() + 1;
+  // Total R$: em reais é o próprio total; em outra moeda usa o câmbio informado ou o do dia (GOOGLEFINANCE)
+  let totalBrl = total;
+  if (moeda !== 'BRL') {
+    const tb = Number(r.totalBrl);
+    totalBrl = r.totalBrl !== null && r.totalBrl !== '' && r.totalBrl !== undefined && isFinite(tb) ? Math.round(tb * 100) / 100
+      : '=IFERROR(LET(g,GOOGLEFINANCE("CURRENCY:"&J' + row + '&"BRL","close",A' + row + '-7,A' + row + '),ROUND(I' + row + '*INDEX(g,ROWS(g),2),2)),ROUND(I' + row + '*GOOGLEFINANCE("CURRENCY:"&J' + row + '&"BRL"),2))';
+  }
+  const values = [parseDate_(data), safe_(ativo), safe_(String(r.banco || '').trim().slice(0, 40)), safe_(String(r.tipo || '').trim().slice(0, 40)),
+    op, qtd, preco, taxas, total, moeda, totalBrl, r.mexe ? 'Sim' : 'Não', safe_(String(r.obs || '').trim().slice(0, 200)), id];
+  const rg = sh.getRange(row, 1, 1, INV_HEADERS.length);
+  rg.setValues([values]);
+  if (isNew) rg.setNumberFormats([['dd/mm/yyyy', '@', '@', '@', '@', '#,##0.########', '#,##0.00###', '#,##0.00', '#,##0.00', '@', '#,##0.00', '@', '@', '@']]);
+  return { id: id, created: isNew, updated: !isNew };
+}
+
+function invDelete_(sh, r) {
+  const id = String(r.id || '').trim();
+  if (!id) throw new Error('ID ausente');
+  const row = findInvRow_(sh, id);
+  if (row > 0) sh.deleteRow(row);
+  return { id: id, deleted: row > 0 };
+}
+
+function findInvRow_(sh, id) {
+  const last = sh.getLastRow();
+  if (last < 2) return -1;
+  const ids = sh.getRange(2, 14, last - 1, 1).getValues();
+  for (let i = 0; i < ids.length; i++) if (String(ids[i][0]) === id) return i + 2;
+  return -1;
+}
+
 /* ---------- Forma de pagamento e cartões ---------- */
 
 function formaChave_(texto) {
@@ -371,6 +499,10 @@ function json_(obj) {
 /** Rode uma vez pelo editor (▶ Executar) para autorizar o script (planilha + acesso externo). */
 function setup() {
   SpreadsheetApp.getActiveSpreadsheet().getName();
+  Object.keys(INVESTIMENTOS).forEach(function (k) {
+    const c = INVESTIMENTOS[k];
+    if (c.planilha && c.planilha.indexOf('COLE-AQUI') !== 0) SpreadsheetApp.openById(c.planilha).getName();
+  });
   UrlFetchApp.fetch('https://www.googleapis.com/generate_204', { muteHttpExceptions: true });
   PropertiesService.getScriptProperties().getKeys();
 }

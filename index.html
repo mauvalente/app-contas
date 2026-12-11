@@ -299,6 +299,67 @@ body.form-mode main{padding-bottom:calc(env(safe-area-inset-bottom) + 24px)}
 .toast{position:fixed;left:50%;bottom:calc(var(--foot) + env(safe-area-inset-bottom) + 16px);transform:translateX(-50%) translateY(20px);background:var(--text);color:var(--bg);padding:12px 16px;border-radius:12px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:20;max-width:calc(100% - 32px)}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 body.form-mode .toast{bottom:24px}
+
+/* ---------- investimentos ---------- */
+.inv-home{width:100%;border:0;background:transparent;text-align:left;padding:14px 16px;display:block}
+.inv-home .ih-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.inv-home h2{margin:0;font-size:17px;padding:0}
+.inv-home .ih-top span{color:var(--accent);font-weight:600;font-size:14px}
+.inv-home .ih-tot{display:flex;justify-content:space-between;align-items:baseline;margin-top:8px}
+.inv-home .ih-tot span{font-size:13px;color:var(--muted)}
+.inv-home .ih-tot b{font-size:19px}
+.ibar{display:flex;height:10px;border-radius:6px;overflow:hidden;margin:10px 0 8px;background:var(--surface-2)}
+.ibar i{display:block;height:100%}
+.ileg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--muted)}
+.ileg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.ikpi{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+.ikpi span{display:block;font-size:12px;color:var(--muted)}
+.ikpi b{font-size:16px}
+.inv-sum{padding:14px 16px}
+.inv-sum .lbl3{font-size:13px;color:var(--muted)}
+.inv-sum .big{font-size:26px;font-weight:750;letter-spacing:-.01em;margin:2px 0}
+.igrp{display:flex;justify-content:space-between;font-weight:700;font-size:15px;padding:12px 16px 6px}
+.as{width:100%;display:flex;align-items:center;gap:12px;padding:10px 16px;border:0;border-top:1px solid var(--border);background:transparent;text-align:left}
+.as:active{background:var(--surface-2)}
+.as .dot{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-size:11px;font-weight:800;color:#fff;flex:none}
+.as .n{flex:1;min-width:0}
+.as .n b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.as .n span{font-size:12.5px;color:var(--muted)}
+.as .v{text-align:right;font-weight:650;white-space:nowrap}
+.as .v span{display:block;font-size:12px;font-weight:400;color:var(--muted)}
+.mv{width:100%;display:flex;gap:12px;align-items:center;padding:10px 16px;border:0;border-top:1px solid var(--border);background:transparent;text-align:left;font-size:14px}
+.mv:active{background:var(--surface-2)}
+.mv .ic{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-size:15px;font-weight:700;flex:none}
+.mv .d{flex:1;min-width:0}
+.mv .d b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mv .d span{display:block;font-size:12.5px;color:var(--muted)}
+.mv .r{text-align:right;font-weight:650;white-space:nowrap}
+.mv .r small{display:block;font-size:11.5px;font-weight:500;color:var(--muted)}
+.ic-c{background:var(--accent-soft);color:var(--accent)} .ic-v{background:var(--warn-soft);color:var(--warn)} .ic-r{background:var(--in-soft);color:var(--in)} .ic-t{background:var(--surface-2);color:var(--muted)}
+.mv-month{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding:12px 16px 6px;display:flex;justify-content:space-between}
+.akpi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.akpi span{display:block;font-size:12px;color:var(--muted)}
+.akpi b{font-size:16px;white-space:nowrap}
+.akpi + .akpi{margin-top:12px}
+.pchart{display:flex;align-items:flex-end;gap:6px;height:118px;padding-top:6px}
+.pchart button{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:transparent;padding:0;font-size:10.5px;color:var(--muted)}
+.pchart button i{display:block;width:100%;border-radius:5px 5px 2px 2px;background:#86d4a4;min-height:2px}
+.pchart button[aria-pressed=true]{color:var(--text);font-weight:700}
+.pchart button[aria-pressed=true] i{background:var(--in)}
+.kind-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--surface-2);border-radius:12px;padding:4px;margin-bottom:16px}
+.kind-seg button{border:0;background:transparent;border-radius:9px;min-height:40px;font-weight:650;color:var(--muted)}
+.kind-seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+.row3{display:grid;grid-template-columns:1fr 1fr .8fr;gap:10px}
+.itot{display:flex;justify-content:space-between;align-items:center;background:var(--surface-2);border-radius:12px;padding:12px 14px;font-size:15px}
+.itot b{font-size:17px}
+.swap{display:grid;grid-template-columns:1fr 26px 1fr;gap:8px;align-items:end}
+.swap .arrow{text-align:center;font-size:20px;font-weight:700;color:var(--accent);padding-bottom:60px}
+.swap .input + .input{margin-top:8px}
+.prev2{background:var(--surface-2);border-radius:12px;padding:10px 14px;font-size:13.5px;line-height:1.55}
+.warnline{color:var(--warn);font-size:13px;margin-top:6px}
+.as-closed{opacity:.6}
+#iform .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#iform .row2.field > div{min-width:0}
 </style>
 </head>
 <body>
@@ -333,6 +394,14 @@ body.form-mode .toast{bottom:24px}
     <div id="parc-view"></div>
   </section>
 
+  <!-- ============ INVESTIMENTOS ============ -->
+  <section class="screen" id="screen-inv" aria-label="Investimentos">
+    <div id="inv-view"></div>
+  </section>
+  <section class="screen" id="screen-ativo" aria-label="Ativo">
+    <div id="ativo-view"></div>
+  </section>
+
   <!-- ============ LOGIN ============ -->
   <section class="screen" id="screen-login" aria-label="Entrar">
     <div class="card login">
@@ -347,6 +416,10 @@ body.form-mode .toast{bottom:24px}
   <!-- ============ NOVO REGISTRO ============ -->
   <section class="screen" id="screen-form" aria-label="Novo registro">
     <form id="form" class="card" novalidate autocomplete="off">
+      <div class="kind-seg hidden" id="f-kind" role="group" aria-label="O que lançar">
+        <button type="button" aria-pressed="true">Conta</button>
+        <button type="button" aria-pressed="false" data-kind="inv">Investimento</button>
+      </div>
       <div class="field hidden" id="f-rec-wrap">
         <span class="lbl">Recentes</span>
         <div class="chips" id="f-recentes"></div>
@@ -457,6 +530,95 @@ body.form-mode .toast{bottom:24px}
       </div>
       <button type="button" class="btn danger hidden" id="btn-delete">Excluir registro</button>
       <button type="button" class="btn danger hidden" id="btn-delete-all">Excluir a compra inteira (todas as parcelas)</button>
+    </form>
+  </section>
+
+  <!-- ============ NOVO INVESTIMENTO ============ -->
+  <section class="screen" id="screen-invform" aria-label="Lançamento de investimento">
+    <form id="iform" class="card" novalidate autocomplete="off">
+      <div class="kind-seg" id="i-kind" role="group" aria-label="O que lançar">
+        <button type="button" aria-pressed="false" data-kind="conta">Conta</button>
+        <button type="button" aria-pressed="true">Investimento</button>
+      </div>
+      <div class="field hidden" id="i-rec-wrap">
+        <span class="lbl">Recentes</span>
+        <div class="chips" id="i-recentes"></div>
+      </div>
+      <div class="field">
+        <span class="lbl">Operação</span>
+        <div class="chips" id="i-op" role="group" aria-label="Operação">
+          <button type="button" data-op="Compra">Compra</button>
+          <button type="button" data-op="Venda">Venda</button>
+          <button type="button" data-op="Rendimento">Rendimento</button>
+          <button type="button" data-op="Troca">⇄ Troca</button>
+          <button type="button" data-op="Retirada">Retirada</button>
+          <button type="button" data-op="Taxa">Taxa</button>
+          <button type="button" data-op="Desdobramento" class="hidden">Desdobramento</button>
+        </div>
+        <p class="hint" id="i-op-hint"></p>
+      </div>
+      <div class="row2 field">
+        <div><label class="lbl" for="i-data">Data</label><input class="input" type="date" id="i-data" required></div>
+        <div><label class="lbl" for="i-banco">Banco / corretora</label><input class="input" id="i-banco" list="i-bancos" placeholder="Ex.: XP" autocapitalize="words"></div>
+      </div>
+      <datalist id="i-bancos"></datalist><datalist id="i-tipos"></datalist><datalist id="i-ativos-dl"></datalist>
+
+      <div id="i-normal">
+        <div class="field">
+          <label class="lbl" for="i-ativo">Ativo</label>
+          <input class="input" id="i-ativo" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="i-ativo-list" placeholder="Ex.: MXRF11, BTC, Tesouro Selic 2031" autocomplete="off" autocapitalize="characters">
+          <ul class="combo-list hidden" id="i-ativo-list" role="listbox"></ul>
+        </div>
+        <div class="row2 field">
+          <div><label class="lbl" for="i-tipo">Tipo</label><input class="input" id="i-tipo" list="i-tipos" placeholder="Ex.: FIIs" autocapitalize="words"></div>
+          <div><label class="lbl" for="i-moeda">Moeda</label><input class="input" id="i-moeda" list="i-moedas" value="BRL" autocapitalize="characters" maxlength="5"></div>
+        </div>
+        <datalist id="i-moedas"><option value="BRL"><option value="USD"><option value="EUR"></datalist>
+        <div class="row3 field" id="i-qp">
+          <div><label class="lbl" for="i-qtd" id="lbl-i-qtd">Qtd</label><input class="input num" id="i-qtd" inputmode="decimal" placeholder="0"></div>
+          <div id="i-preco-wrap"><label class="lbl" for="i-preco">Preço unit.</label><input class="input num" id="i-preco" inputmode="decimal" placeholder="0,00"></div>
+          <div id="i-taxas-wrap"><label class="lbl" for="i-taxas">Taxas</label><input class="input num" id="i-taxas" inputmode="decimal" placeholder="0,00"></div>
+        </div>
+        <div class="field hidden" id="i-valor-wrap">
+          <label class="lbl" for="i-valor" id="lbl-i-valor">Valor</label>
+          <input class="input valor num" id="i-valor" inputmode="decimal" placeholder="0,00">
+        </div>
+        <div class="field hidden" id="i-cambio-wrap">
+          <label class="lbl" for="i-cambio" id="lbl-i-cambio">Câmbio (R$ por 1 US$) <span class="opt">(opcional)</span></label>
+          <input class="input num" id="i-cambio" inputmode="decimal" placeholder="automático pela planilha">
+        </div>
+        <div class="field"><div class="itot"><span class="muted" id="i-total-lbl">Total</span><b class="num" id="i-total">R$ 0,00</b></div></div>
+        <div class="field" id="i-mexe-wrap">
+          <label class="aviso-check" for="i-mexe">
+            <input type="checkbox" id="i-mexe">
+            <span class="t"><b id="i-mexe-t">🏦 Saiu da minha conta</b><span id="i-mexe-s"></span></span>
+          </label>
+        </div>
+      </div>
+
+      <div id="i-troca" class="hidden">
+        <div class="swap field">
+          <div><label class="lbl" for="t-sai">Sai</label><input class="input" id="t-sai" list="i-ativos-dl" placeholder="USDT" autocapitalize="characters"><input class="input num" id="t-sai-q" inputmode="decimal" placeholder="quantidade"></div>
+          <div class="arrow">→</div>
+          <div><label class="lbl" for="t-entra">Entra</label><input class="input" id="t-entra" list="i-ativos-dl" placeholder="BTC" autocapitalize="characters"><input class="input num" id="t-entra-q" inputmode="decimal" placeholder="quantidade"></div>
+        </div>
+        <p class="warnline hidden" id="t-disp"></p>
+        <div class="row2 field">
+          <div><label class="lbl" for="t-valor">Valor da troca em R$</label><input class="input num" id="t-valor" inputmode="decimal" placeholder="0,00"></div>
+          <div><label class="lbl" for="t-taxa">Taxa em R$</label><input class="input num" id="t-taxa" inputmode="decimal" placeholder="0,00"></div>
+        </div>
+        <div class="field"><div class="prev2" id="t-prev"></div></div>
+      </div>
+
+      <div class="field">
+        <label class="lbl" for="i-obs">Observação <span class="opt">(opcional)</span></label>
+        <input class="input" id="i-obs" maxlength="200" autocapitalize="sentences">
+      </div>
+      <div class="actions">
+        <button type="button" class="btn" id="i-cancel">Cancelar</button>
+        <button type="submit" class="btn primary" id="i-save">Salvar</button>
+      </div>
+      <button type="button" class="btn danger hidden" id="i-delete">Excluir lançamento</button>
     </form>
   </section>
 
@@ -597,7 +759,14 @@ let queue = store.get(K.pend, []).map(q => q.op ? q : { op:'add', record:q });
 const recsKey = () => K.recs + '.' + (session ? session.email : '');
 const cardsKey = () => 'contas.cartoes.' + (session ? session.email : '');
 let cartoes = [];   // [{ id, nome, fecha, vence }] — cadastrados em Ajustes, guardados no script
-const myQueue = () => session ? queue.filter(q => q.email === session.email) : [];
+// fila: lançamentos de conta (sem kind) e de investimento (kind:'inv') ficam juntos
+const myQueue = () => session ? queue.filter(q => q.email === session.email && !q.kind) : [];
+const myInvQueue = () => session ? queue.filter(q => q.email === session.email && q.kind === 'inv') : [];
+const myAllQueue = () => session ? queue.filter(q => q.email === session.email) : [];
+// investimentos: null = desligado para esta pessoa (script sem INVESTIMENTOS); [] = ligado
+let inv = null;
+const invKey = () => 'contas.inv.' + (session ? session.email : '');
+function saveInv(){ if (session) store.set(invKey(), inv); }
 function loadUserData(){
   if (session) {
     // alterações feitas antes do login passam a ser de quem entrou
@@ -606,6 +775,7 @@ function loadUserData(){
   }
   records = session ? store.get(recsKey(), []) : [];
   cartoes = session ? store.get(cardsKey(), []) : [];
+  inv = session ? store.get(invKey(), null) : null;
 }
 function saveRecords(){ if (session) store.set(recsKey(), records); }
 
@@ -787,8 +957,10 @@ async function sync({ silent } = {}){
   syncing = true; $('#btn-sync').classList.add('spin');
   try {
     await flush();
-    const data = await api('list');
+    const data = await api('list', { inv:true });
     records = data.records || [];
+    if ('inv' in data) { inv = Array.isArray(data.inv) ? data.inv : null; saveInv(); }
+    if (data.invErro && !silent) toast('Investimentos: ' + data.invErro);
     if (Array.isArray(data.cartoes)) { cartoes = data.cartoes; store.set(cardsKey(), cartoes); }
     setScriptVersao(data.versao);
     if (data.user) { session.nome = data.user.nome; store.set(K.sess, session); }
@@ -817,27 +989,34 @@ function applyOps(base, ops, mark){
   return arr;
 }
 function saveQueue(){ store.set(K.pend, queue); }
-function enqueue(op, rec){
-  const email = session.email;
-  const mine = q => q.email === email && q.record.id === rec.id;
+function enqueue(op, rec, kind){
+  const email = session.email, k = kind ? { kind } : {};
+  const mine = q => q.email === email && (q.kind || '') === (kind || '') && q.record.id === rec.id;
   if (op === 'delete') {
     const onlyLocal = queue.some(q => mine(q) && q.op === 'add');
     queue = queue.filter(q => !mine(q));
-    if (!onlyLocal) queue.push({ op:'delete', record:{ id: rec.id }, email });
+    if (!onlyLocal) queue.push({ op:'delete', record:{ id: rec.id }, email, ...k });
   } else if (op === 'update') {
     const i = queue.findIndex(q => mine(q) && q.op !== 'delete');
-    if (i >= 0) queue[i] = { op: queue[i].op, record: rec, email }; // o servidor faz "upsert", então add ou update tanto faz
-    else queue.push({ op:'update', record: rec, email });
-  } else queue.push({ op:'add', record: rec, email });
+    if (i >= 0) queue[i] = { op: queue[i].op, record: rec, email, ...k }; // o servidor faz "upsert", então add ou update tanto faz
+    else queue.push({ op:'update', record: rec, email, ...k });
+  } else queue.push({ op:'add', record: rec, email, ...k });
   saveQueue();
 }
 
 let flushing = null;
 function flush(){
-  if (!cfg.url || !session || !myQueue().length) return Promise.resolve();
+  if (!cfg.url || !session || !myAllQueue().length) return Promise.resolve();
   return flushing || (flushing = (async () => {
     try {
       let lote;
+      // investimentos vão para a outra planilha (só com script v7+)
+      while (session && scriptVersao >= 7 && (lote = myInvQueue().slice(0, 40)).length) {
+        await api('batch', { ops: lote.map(q => ({ action: q.op, record: q.record, kind:'inv' })) });
+        inv = applyOps(inv || [], lote, false);
+        queue = queue.filter(x => !lote.includes(x));
+        saveInv(); saveQueue();
+      }
       while (session && (lote = myQueue().slice(0, 40)).length) {
         // script novo aceita várias alterações numa chamada (as parcelas de uma compra vão juntas)
         if (lote.length > 1 && scriptVersao >= 5) await api('batch', { ops: lote.map(q => ({ action: q.op, record: q.record })) });
@@ -927,6 +1106,11 @@ function monthStats(items){
   });
   return { ent, sai, pEnt, pSai, cred, saldo: ent - sai, n: items.length };
 }
+// investimentos que mexeram na conta do banco entram no saldo do mês (não são gasto)
+function withInv(st, key){
+  const m = invMes(key);
+  return { ...st, inv: m.investido, invBack: m.voltou, saldo: st.saldo - m.investido + m.voltou };
+}
 const brl0 = new Intl.NumberFormat('pt-BR', { style:'currency', currency:'BRL', maximumFractionDigits:0 });
 const byMonth = (all, key) => all.filter(r => (r.data || '').slice(0, 7) === key);
 const addMonths = (key, n) => { const [y, m] = key.split('-').map(Number); const d = new Date(y, m - 1 + n, 1); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; };
@@ -935,8 +1119,9 @@ const shortMonth = key => { const [y, m] = key.split('-').map(Number); return ne
 // resumo de um mês (o mesmo dos cards de hoje)
 function summaryHtml(st){
   const prev = [st.pSai ? `a pagar ${brl.format(st.pSai)}` : '', st.pEnt ? `a receber ${brl.format(st.pEnt)}` : ''].filter(Boolean).join(' · ');
+  const iv = [st.inv ? `investido ${brl.format(st.inv)}` : '', st.invBack ? `voltou de investimentos ${brl.format(st.invBack)}` : ''].filter(Boolean).join(' · ');
   return `<div class="mh-sub"><span>${st.n} ${st.n === 1 ? 'registro' : 'registros'}</span><span class="mh-split num"><span class="i">+${brl.format(st.ent)}</span> · <span class="o">−${brl.format(st.sai)}</span></span></div>
-    ${prev ? `<div class="mh-prev num">Previsto: ${prev}</div>` : ''}${st.cred ? `<div class="mh-prev num">No cartão de crédito: ${brl.format(st.cred)} (entra nas faturas)</div>` : ''}`;
+    ${prev ? `<div class="mh-prev num">Previsto: ${prev}</div>` : ''}${st.cred ? `<div class="mh-prev num">No cartão de crédito: ${brl.format(st.cred)} (entra nas faturas)</div>` : ''}${iv ? `<div class="mh-prev num">📈 ${iv[0].toUpperCase() + iv.slice(1)}</div>` : ''}`;
 }
 
 // ---- grupos recolhíveis (estado lembrado no aparelho)
@@ -984,6 +1169,8 @@ function render(){
   renderHome();
   if (location.hash.startsWith('#/mes/')) renderMonth(location.hash.slice(6));
   if (location.hash === '#/parcelas') renderParcelas();
+  if (location.hash === '#/investimentos') renderInv();
+  if (location.hash.startsWith('#/ativo/')) renderAtivo(decodeURIComponent(location.hash.slice(8)));
   if (!rendering) Native.scheduleSoon();
 }
 
@@ -991,25 +1178,26 @@ function renderHome(){
   const list = $('#list');
   const todos = allRecords(), all = visibleRecords(todos);
   if (!all.length) {
-    list.innerHTML = emptyHtml();
+    list.innerHTML = emptyHtml() + invHomeHtml(todayISO());
     const g = $('#go-config'); if (g) g.onclick = () => go('#/config');
     return;
   }
   const today = todayISO(), cur = today.slice(0, 7);
-  const st = monthStats(byMonth(all, cur));
+  const st = withInv(monthStats(byMonth(all, cur)), cur);
   const prevParts = [st.pSai ? `a pagar <b class="num" style="color:var(--warn)">${brl.format(st.pSai)}</b>` : '', st.pEnt ? `a receber <b class="num">${brl.format(st.pEnt)}</b>` : ''].filter(Boolean).join(' · ');
   const prev = [prevParts ? 'Previsto: ' + prevParts : '', st.cred ? `No cartão: <b class="num">${brl.format(st.cred)}</b>` : ''].filter(Boolean).join(' · ');
   let html = `<button type="button" class="cur" data-month="${cur}" aria-label="Abrir ${monthLabel(cur)}">
     <div class="cur-head"><h2>${monthLabel(cur)}</h2><span>abrir ›</span></div>
     <div class="kpi"><div><b class="pos num">+${brl0.format(st.ent)}</b><span>recebido</span></div><div><b class="neg num">−${brl0.format(st.sai)}</b><span>pago</span></div><div><b class="num ${st.saldo >= 0 ? '' : 'neg'}">${brl0.format(st.saldo)}</b><span>saldo</span></div></div>
-    ${prev ? `<div class="cur-prev">${prev}</div>` : ''}</button>`;
+    ${prev ? `<div class="cur-prev">${prev}</div>` : ''}${st.inv || st.invBack ? `<div class="cur-prev">📈 Investido no mês <b class="num">${brl.format(st.inv)}</b>${st.invBack ? ` · voltou <b class="num">${brl.format(st.invBack)}</b>` : ''}</div>` : ''}</button>`;
   html += dueBox(all.filter(isPend).sort((a, b) => a.data.localeCompare(b.data)), today, 'home', 'A vencer');
   html += cardsHtml(todos, today);
+  html += invHomeHtml(today);
   html += chartHtml(all, today);
 
   const keys = [...new Set(all.map(r => (r.data || '').slice(0, 7)))].filter(k => k && k !== cur).sort().reverse();
   if (keys.length) html += `<div class="list-title">Meses</div>` + keys.map(key => {
-    const s = monthStats(byMonth(all, key));
+    const s = withInv(monthStats(byMonth(all, key)), key);
     return `<button type="button" class="month mo month-head" data-month="${key}">
       <div class="mh-top"><span class="mh-title">${monthLabel(key)}</span><span class="mh-total num ${s.saldo >= 0 ? 'pos' : 'neg'}">${brl.format(s.saldo)}</span>${IC_CHEV}</div>
       ${summaryHtml(s)}</button>`;
@@ -1023,7 +1211,7 @@ function renderMonth(key){
   if (!/^\d{4}-\d{2}$/.test(key)) return;
   const todos = allRecords(), all = visibleRecords(todos), today = todayISO();
   const items = byMonth(all, key).sort((a, b) => b.data.localeCompare(a.data));
-  const st = monthStats(items);
+  const st = withInv(monthStats(items), key);
   let html = `<section class="month msum"><div class="mh-top"><span class="mh-title">Saldo</span><span class="mh-total num ${st.saldo >= 0 ? 'pos' : 'neg'}">${brl.format(st.saldo)}</span></div>${summaryHtml(st).replace('padding-right:30px', '')}</section>
     <div class="tabs" role="tablist">${[['lanc', 'Lançamentos'], ['cat', 'Por categoria'], ['cart', 'Cartões']].map(([id, nome]) =>
       `<button type="button" role="tab" data-tab="${id}" aria-selected="${monthTab === id}">${nome}</button>`).join('')}</div>`;
@@ -1746,6 +1934,418 @@ $('#btn-delete-all').addEventListener('click', () => {
   sendNow(`Compra excluída (${ids.length} parcelas) ✓`);
 });
 
+/* ================= INVESTIMENTOS ================= */
+// Uma linha por evento: Compra, Venda (qtd negativa), Rendimento, Retirada (renda fixa), Taxa (reduz qtd), Desdobramento.
+// "Mexe na conta" diz se o dinheiro saiu do banco / voltou para o banco — só esses entram no saldo do mês.
+const INV_OPS_ALL = ['Compra', 'Venda', 'Rendimento', 'Troca', 'Retirada', 'Taxa', 'Desdobramento'];
+const isRF = tipo => /renda fixa|previd|tesouro|cdb|lci|lca|caixinha|poupan/i.test(tipo || '');
+const grupoDe = tipo => isRF(tipo) ? 'Renda fixa' : /fii|fiagro/i.test(tipo || '') ? 'FIIs' : /cript|crypto/i.test(tipo || '') ? 'Cripto'
+  : /d[oó]lar|exterior|usd|rv\s*-/i.test(tipo || '') ? 'Exterior' : /a[cç][oõ]es/i.test(tipo || '') ? 'Ações' : (tipo || 'Outros');
+const GRUPO_COR = { 'Renda fixa':'#0f766e', 'FIIs':'#2563eb', 'Cripto':'#d97706', 'Exterior':'#7c3aed', 'Ações':'#db2777' };
+const corDe = g => GRUPO_COR[g] || '#64748b';
+const nfQ = new Intl.NumberFormat('pt-BR', { maximumFractionDigits:8 });
+const money = (v, moeda) => { try { return new Intl.NumberFormat('pt-BR', { style:'currency', currency: moeda || 'BRL' }).format(v); } catch { return brl.format(v); } };
+// preço unitário: até 6 casas (ex.: provento de R$ 0,095 por cota)
+const moneyU = (v, moeda) => { try { return new Intl.NumberFormat('pt-BR', { style:'currency', currency: moeda || 'BRL', minimumFractionDigits:2, maximumFractionDigits: Math.abs(v) < 1 ? 6 : 2 }).format(v); } catch { return brl.format(v); } };
+const pct = v => (v * 100).toLocaleString('pt-BR', { maximumFractionDigits: v < 0.01 ? 1 : 0 }) + '%';
+
+function allInv(){ return inv ? applyOps(inv, myInvQueue(), true) : []; }
+function findInv(id){ return allInv().find(r => r.id === id); }
+// câmbio estimado para lançamentos novos em outra moeda (até a planilha calcular o "Total R$")
+function fxEstimado(all, moeda){
+  const c = all.filter(r => r.moeda === moeda && Number.isFinite(r.totalBrl) && Math.abs(r.total) > 0.001).sort((a, b) => b.data.localeCompare(a.data))[0];
+  return c ? c.totalBrl / c.total : (moeda === 'USD' ? 5.5 : 1);
+}
+function brlOf(r, all){
+  if (!r.moeda || r.moeda === 'BRL') return +r.total || 0;
+  if (Number.isFinite(r.totalBrl)) return r.totalBrl;
+  return (+r.total || 0) * fxEstimado(all || allInv(), r.moeda);
+}
+// posição de cada ativo: quantidade, preço médio (média das compras), investido e rendimentos
+function carteira(all){
+  const m = new Map();
+  for (const r of all) {
+    let a = m.get(r.ativo);
+    if (!a) { a = { ativo: r.ativo, tipo: r.tipo, banco: r.banco, moeda: r.moeda || 'BRL', qtd:0, cq:0, ct:0, rend:0, saldo:0, ult:null, n:0 }; m.set(r.ativo, a); }
+    const v = brlOf(r, all);
+    if (r.op !== 'Rendimento') a.qtd += +r.qtd || 0;
+    if (r.op === 'Compra' || r.op === 'Desdobramento') { a.cq += +r.qtd || 0; a.ct += v; }
+    if (r.op === 'Rendimento') a.rend += v;
+    a.saldo += v; a.n++;
+    if (!a.ult || r.data >= a.ult.data) { a.ult = r; a.tipo = r.tipo || a.tipo; a.banco = r.banco || a.banco; a.moeda = r.moeda || a.moeda; }
+  }
+  return [...m.values()].map(a => {
+    a.rf = isRF(a.tipo); a.pm = a.cq ? a.ct / a.cq : 0;
+    a.pmMoeda = a.moeda !== 'BRL' ? (() => { const c = all.filter(r => r.ativo === a.ativo && r.op === 'Compra'); const q = c.reduce((t, r) => t + (+r.qtd || 0), 0); return q ? c.reduce((t, r) => t + (+r.total || 0), 0) / q : 0; })() : a.pm;
+    a.valor = a.rf ? a.saldo : a.qtd * a.pm;
+    a.aberto = a.rf ? a.saldo > 0.005 : Math.abs(a.qtd) > 1e-9;
+    a.grupo = grupoDe(a.tipo);
+    return a;
+  });
+}
+const isProvento = r => r.op === 'Rendimento' && !isRF(r.tipo);
+// dinheiro que saiu do banco para investir / voltou para o banco no mês
+function invMes(key){
+  let investido = 0, voltou = 0;
+  const all = allInv();
+  all.filter(r => r.mexe && (r.data || '').slice(0, 7) === key).forEach(r => {
+    const v = brlOf(r, all);
+    if (r.op === 'Rendimento') voltou += Math.abs(v);
+    else if (v > 0) investido += v; else voltou += -v;
+  });
+  return { investido, voltou };
+}
+function alocacao(ativos){
+  const g = new Map();
+  ativos.filter(a => a.aberto).forEach(a => g.set(a.grupo, (g.get(a.grupo) || 0) + a.valor));
+  const total = [...g.values()].reduce((t, v) => t + v, 0);
+  return { total, grupos: [...g.entries()].sort((a, b) => b[1] - a[1]) };
+}
+const barHtml = al => `<div class="ibar">${al.grupos.map(([g, v]) => `<i style="width:${al.total ? v / al.total * 100 : 0}%;background:${corDe(g)}" title="${esc(g)}"></i>`).join('')}</div>`;
+
+function invHomeHtml(today){
+  if (inv === null) return '';
+  const all = allInv(), cur = today.slice(0, 7);
+  if (!all.length) return `<section class="cards-box"><button type="button" class="inv-home" data-goto="#/novo-inv"><div class="ih-top"><h2>Investimentos</h2><span>+ lançar</span></div>
+    <p class="hint">Nenhum lançamento ainda na aba de investimentos.</p></button></section>`;
+  const al = alocacao(carteira(all)), m = invMes(cur);
+  const prov = all.filter(r => isProvento(r) && r.data.slice(0, 7) === cur).reduce((t, r) => t + brlOf(r, all), 0);
+  const mes = shortMonth(cur);
+  return `<section class="cards-box" aria-label="Investimentos"><button type="button" class="inv-home" data-goto="#/investimentos">
+    <div class="ih-top"><h2>Investimentos</h2><span>abrir ›</span></div>
+    <div class="ih-tot"><span>Total investido</span><b class="num">${brl0.format(al.total)}</b></div>${barHtml(al)}
+    <div class="ikpi"><div><span>Investido em ${mes}</span><b class="num">${brl.format(m.investido)}</b></div><div><span>Proventos em ${mes}</span><b class="num pos">${brl.format(prov)}</b></div></div>
+  </button></section>`;
+}
+
+// ---- tela Investimentos
+let invTab = 'ativos', invProvMes = null, invMovN = 60;
+function siglaDe(a){ const t = a.replace(/[^A-Za-z0-9]/g, ''); return (/^[A-Z]{4}\d/.test(t) ? t.slice(0, 2) : t.slice(0, 3)).toUpperCase() || '•'; }
+function ativoRowHtml(a, total){
+  const det = a.rf ? `${esc(a.banco || '')}${a.rend ? ` · rend. ${brl.format(a.rend)}` : ''}`
+    : `${nfQ.format(a.qtd)} · PM ${a.moeda !== 'BRL' ? money(a.pmMoeda, a.moeda) : brl.format(a.pm)}`;
+  return `<button type="button" class="as${a.aberto ? '' : ' as-closed'}" data-ativo="${esc(a.ativo)}">
+    <span class="dot" style="background:${corDe(a.grupo)}">${esc(siglaDe(a.ativo))}</span>
+    <span class="n"><b>${esc(a.ativo)}</b><span>${det}</span></span>
+    <span class="v num">${brl.format(a.valor)}<span>${a.aberto && total ? pct(a.valor / total) : 'encerrado'}</span></span></button>`;
+}
+function movDetalhe(r){
+  const q = Math.abs(+r.qtd || 0);
+  if (r.op === 'Taxa' || r.op === 'Desdobramento') return `${r.op} · ${nfQ.format(q)}`;
+  if (r.op === 'Rendimento') return q && q !== 1 ? `Rendimento · ${nfQ.format(q)} × ${moneyU(r.preco, r.moeda)}` : 'Rendimento';
+  if (isRF(r.tipo) || r.op === 'Retirada') return r.op === 'Compra' ? 'Aplicação' : r.op === 'Venda' ? 'Resgate' : r.op;
+  return `${r.op} · ${nfQ.format(q)} × ${moneyU(r.preco, r.moeda)}`;
+}
+function movHtml(r, { comAtivo } = {}){
+  const ic = { Compra:['＋','ic-c'], Venda:['↩','ic-v'], Retirada:['↩','ic-v'], Rendimento:['$','ic-r'], Taxa:['%','ic-t'], Desdobramento:['÷','ic-t'] }[r.op] || ['•','ic-t'];
+  const tot = +r.total || 0;
+  const val = r.op === 'Rendimento' ? `<span class="pos">+${money(Math.abs(tot), r.moeda)}</span>`
+    : r.op === 'Taxa' || r.op === 'Desdobramento' ? `<span class="muted">${nfQ.format(+r.qtd || 0)}</span>`
+    : tot < 0 ? `<span style="color:var(--warn)">${money(-tot, r.moeda)}</span>` : money(tot, r.moeda);
+  const mexe = r.mexe ? (tot < 0 || r.op === 'Rendimento' ? ' · voltou p/ conta' : ' · saiu da conta') : '';
+  const titulo = comAtivo ? esc(r.ativo) : movDetalhe(r);
+  const sub = (comAtivo ? movDetalhe(r) + ' · ' : '') + fmtDMY(r.data) + mexe + (r._pending ? ' · ● aguardando envio' : '');
+  return `<button type="button" class="mv" data-inv="${esc(r.id)}"><span class="ic ${ic[1]}">${ic[0]}</span>
+    <span class="d"><b>${titulo}</b><span>${sub}</span></span><span class="r num">${val}${r.moeda && r.moeda !== 'BRL' && r.op !== 'Taxa' && r.op !== 'Desdobramento' && Number.isFinite(r.totalBrl) ? `<small>${brl.format(Math.abs(r.totalBrl))}</small>` : ''}</span></button>`;
+}
+const fmtDMY = iso => { const [y, m, d] = iso.split('-'); return `${d}/${m}/${y}`; };
+
+function renderInv(){
+  const el = $('#inv-view');
+  if (inv === null) { el.innerHTML = `<div class="empty">Investimentos não estão ligados para a sua conta.<br>No script da planilha, preencha <b>INVESTIMENTOS</b> e publique uma nova versão.</div>`; return; }
+  const all = allInv(), ativos = carteira(all), al = alocacao(ativos), today = todayISO();
+  let html = `<section class="cards-box inv-sum"><div class="lbl3">Total investido</div><div class="big num">${brl.format(al.total)}</div>${barHtml(al)}
+    <div class="ileg">${al.grupos.map(([g, v]) => `<span><i style="background:${corDe(g)}"></i>${esc(g)} ${al.total ? pct(v / al.total) : ''}</span>`).join('')}</div></section>
+    <div class="tabs" role="tablist">${[['ativos', 'Ativos'], ['prov', 'Proventos'], ['mov', 'Movimentos']].map(([id, nome]) =>
+      `<button type="button" role="tab" data-itab="${id}" aria-selected="${invTab === id}">${nome}</button>`).join('')}</div>`;
+
+  if (invTab === 'ativos') {
+    const grupos = new Map();
+    ativos.filter(a => a.aberto).forEach(a => { if (!grupos.has(a.grupo)) grupos.set(a.grupo, []); grupos.get(a.grupo).push(a); });
+    [...grupos.entries()].sort((a, b) => b[1].reduce((t, x) => t + x.valor, 0) - a[1].reduce((t, x) => t + x.valor, 0)).forEach(([g, list]) => {
+      list.sort((a, b) => b.valor - a.valor);
+      html += `<section class="cards-box"><div class="igrp"><span>${esc(g)} · ${list.length}</span><span class="num">${brl.format(list.reduce((t, a) => t + a.valor, 0))}</span></div>
+        ${list.map(a => ativoRowHtml(a, al.total)).join('')}</section>`;
+    });
+    const fechados = ativos.filter(a => !a.aberto).sort((a, b) => a.ativo.localeCompare(b.ativo));
+    if (fechados.length) {
+      const open = grpOpen('inv-fechados', false);
+      html += `<section class="cards-box"><button type="button" class="gh" data-grp="inv-fechados" aria-expanded="${open}" style="border-top:0"><span><span class="arr">▸</span>Encerrados (${fechados.length})</span><span></span></button>
+        <div class="rows"${open ? '' : ' hidden'} style="padding:0">${fechados.map(a => ativoRowHtml(a, 0)).join('')}</div></section>`;
+    }
+    if (!ativos.length) html += `<div class="empty" style="padding:28px 24px">Nenhum lançamento ainda. Toque em <b>+</b> e escolha <b>Investimento</b>.</div>`;
+    html += `<p class="hint">Valores pelo custo (quanto foi investido), sem cotação do dia. Renda fixa mostra o saldo com os rendimentos lançados.</p>`;
+  } else if (invTab === 'prov') {
+    const cur = today.slice(0, 7), keys = []; for (let i = 11; i >= 0; i--) keys.push(addMonths(cur, -i));
+    const porMes = new Map(); all.filter(isProvento).forEach(r => { const k = r.data.slice(0, 7); porMes.set(k, (porMes.get(k) || 0) + brlOf(r, all)); });
+    if (!invProvMes) invProvMes = porMes.get(cur) ? cur : (keys.slice().reverse().find(k => porMes.get(k)) || cur);
+    const max = Math.max(1, ...keys.map(k => porMes.get(k) || 0)), tot12 = keys.reduce((t, k) => t + (porMes.get(k) || 0), 0);
+    html += `<section class="chart-box"><h2>Proventos <small class="num pos" style="font-size:14px;font-weight:700">${brl.format(tot12)} em 12 meses</small></h2>
+      <div class="pchart">${keys.map(k => `<button type="button" data-pmes="${k}" aria-pressed="${k === invProvMes}" title="${monthLabel(k)}: ${brl.format(porMes.get(k) || 0)}"><i style="height:${Math.round((porMes.get(k) || 0) / max * 88)}px"></i>${shortMonth(k)}</button>`).join('')}</div></section>`;
+    const lista = all.filter(r => isProvento(r) && r.data.slice(0, 7) === invProvMes).sort((a, b) => brlOf(b, all) - brlOf(a, all));
+    html += `<section class="cards-box"><div class="mv-month"><span>${monthLabel(invProvMes)}</span><span class="num">${brl.format(porMes.get(invProvMes) || 0)}</span></div>
+      ${lista.length ? lista.map(r => movHtml(r, { comAtivo:true })).join('') : '<p class="hint" style="padding:0 16px 14px">Nenhum provento neste mês.</p>'}</section>
+      <p class="hint">Proventos de FIIs, ações, exterior e cripto. Rendimento de renda fixa fica no saldo de cada aplicação. Proventos que ficam na corretora não entram no saldo do mês das contas.</p>`;
+  } else {
+    const lista = all.slice().sort((a, b) => b.data.localeCompare(a.data) || String(b.id).localeCompare(String(a.id)));
+    let mesAtual = '', body = '';
+    lista.slice(0, invMovN).forEach(r => {
+      const k = r.data.slice(0, 7);
+      if (k !== mesAtual) { mesAtual = k; body += `<div class="mv-month"><span>${monthLabel(k)}</span></div>`; }
+      body += movHtml(r, { comAtivo:true });
+    });
+    html += `<section class="cards-box">${body || '<p class="hint" style="padding:14px 16px">Nenhum lançamento.</p>'}
+      ${lista.length > invMovN ? `<button type="button" class="cc-link" data-mais="1"><span>Mostrar mais (${lista.length - invMovN})</span><span>›</span></button>` : ''}</section>`;
+  }
+  el.innerHTML = html;
+}
+
+// ---- detalhe do ativo
+let ativoMovN = 40;
+function renderAtivo(nome){
+  const el = $('#ativo-view'), all = allInv();
+  const a = carteira(all).find(x => x.ativo === nome);
+  if (!a) { el.innerHTML = '<div class="empty">Ativo não encontrado.</div>'; return; }
+  const al = alocacao(carteira(all));
+  const movs = all.filter(r => r.ativo === nome).sort((x, y) => y.data.localeCompare(x.data) || String(y.id).localeCompare(String(x.id)));
+  const ultProv = movs.find(r => r.op === 'Rendimento');
+  const kpi = a.rf
+    ? `<div class="akpi"><div><span>Saldo</span><b class="num">${brl.format(a.saldo)}</b></div><div><span>Aplicado</span><b class="num">${brl.format(a.saldo - a.rend)}</b></div><div><span>Rendimentos</span><b class="num pos">${brl.format(a.rend)}</b></div></div>`
+    : `<div class="akpi"><div><span>Quantidade</span><b class="num">${nfQ.format(a.qtd)}</b></div><div><span>Preço médio</span><b class="num">${a.moeda !== 'BRL' ? money(a.pmMoeda, a.moeda) : brl.format(a.pm)}</b></div><div><span>Investido</span><b class="num">${brl0.format(a.valor)}</b></div></div>
+       <div class="akpi" style="grid-template-columns:1fr 1fr"><div><span>Proventos recebidos</span><b class="num pos">${brl.format(a.rend)}</b></div><div><span>${ultProv ? 'Último provento' : '% da carteira'}</span><b class="num">${ultProv ? (Math.abs(+ultProv.qtd) > 1 ? moneyU(ultProv.preco, ultProv.moeda) + '/cota' : money(+ultProv.total, ultProv.moeda)) : (al.total && a.aberto ? pct(a.valor / al.total) : '—')}</b></div></div>`;
+  el.innerHTML = `<div class="hint" style="margin:-4px 2px 10px">${esc(a.tipo || '')}${a.banco ? ' · ' + esc(a.banco) : ''}${a.moeda !== 'BRL' ? ' · ' + esc(a.moeda) : ''}${a.aberto ? '' : ' · encerrado'}</div>
+    <section class="cards-box" style="padding:14px 16px">${kpi}</section>
+    <div class="list-title">Movimentos (${movs.length})</div>
+    <section class="cards-box">${movs.slice(0, ativoMovN).map(r => movHtml(r)).join('')}
+      ${movs.length > ativoMovN ? `<button type="button" class="cc-link" data-mais="1"><span>Mostrar mais (${movs.length - ativoMovN})</span><span>›</span></button>` : ''}</section>
+    <div class="actions" style="margin-top:4px">
+      <button type="button" class="btn" data-novo-op="Rendimento">Rendimento</button>
+      <button type="button" class="btn primary" data-novo-op="Compra">${a.rf ? '＋ Aplicar' : '＋ Comprar mais'}</button>
+    </div>`;
+}
+
+let invPrefill = null;
+function onInvClick(e){
+  const grp = e.target.closest('[data-grp]');
+  if (grp) {
+    const key = grp.dataset.grp, open = grp.getAttribute('aria-expanded') !== 'true';
+    grpState[key] = open; store.set('contas.grupos', grpState);
+    grp.setAttribute('aria-expanded', open);
+    const ul = grp.nextElementSibling; if (ul) ul.hidden = !open;
+    return;
+  }
+  const t = e.target.closest('[data-itab]');
+  if (t) { invTab = t.dataset.itab; invMovN = 60; return renderInv(); }
+  const pm = e.target.closest('[data-pmes]');
+  if (pm) { invProvMes = pm.dataset.pmes; return renderInv(); }
+  const mais = e.target.closest('[data-mais]');
+  if (mais) { if (location.hash.startsWith('#/ativo/')) { ativoMovN += 100; renderAtivo(decodeURIComponent(location.hash.slice(8))); } else { invMovN += 200; renderInv(); } return; }
+  const at = e.target.closest('[data-ativo]');
+  if (at) { ativoMovN = 40; return go('#/ativo/' + encodeURIComponent(at.dataset.ativo)); }
+  const mv = e.target.closest('[data-inv]');
+  if (mv) return go('#/editar-inv/' + encodeURIComponent(mv.dataset.inv));
+  const no = e.target.closest('[data-novo-op]');
+  if (no) { invPrefill = { ativo: decodeURIComponent(location.hash.slice(8)), op: no.dataset.novoOp }; return go('#/novo-inv'); }
+}
+['#inv-view', '#ativo-view'].forEach(sel => $(sel).addEventListener('click', onInvClick));
+
+// ---- formulário de investimento
+const iEl = id => document.getElementById(id);
+const parseNum = s => { s = String(s || '').trim().replace(/\s|R\$|US\$/g, ''); if (!s) return NaN; if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.'); return Number(s); };
+const fmtIn = n => Number.isFinite(n) && n !== 0 ? n.toLocaleString('pt-BR', { maximumFractionDigits:8, useGrouping:false }) : '';
+let iOp = 'Compra', iEditId = null, iOrig = null, iMexeTouched = false;
+
+function setOptions(dl, list){ iEl(dl).innerHTML = [...new Set(list.filter(Boolean))].sort((a, b) => a.localeCompare(b)).map(v => `<option value="${esc(v)}">`).join(''); }
+const simpleMode = () => iOp === 'Rendimento' || iOp === 'Retirada' || (isRF(iEl('i-tipo').value) && (iOp === 'Compra' || iOp === 'Venda'));
+function mexePadrao(){
+  const all = allInv(), ativo = iEl('i-ativo').value.trim(), banco = iEl('i-banco').value.trim();
+  const ult = f => all.filter(f).sort((a, b) => b.data.localeCompare(a.data))[0];
+  const r = ult(x => x.ativo === ativo && x.op === iOp) || ult(x => banco && norm(x.banco) === norm(banco) && x.op === iOp);
+  if (r) return !!r.mexe;
+  return iOp === 'Compra' || iOp === 'Venda' || iOp === 'Retirada';
+}
+function iRecalc(){
+  const moeda = (iEl('i-moeda').value.trim() || 'BRL').toUpperCase();
+  if (iOp === 'Troca') {
+    const sai = iEl('t-sai').value.trim(), entra = iEl('t-entra').value.trim(), qs = parseNum(iEl('t-sai-q').value), qe = parseNum(iEl('t-entra-q').value);
+    const v = parseNum(iEl('t-valor').value), tx = parseNum(iEl('t-taxa').value) || 0;
+    iEl('t-prev').innerHTML = `<b>Vai gravar 2 linhas</b><br><span class="neg">Venda</span> · ${esc(sai || '?')} −${qs > 0 ? nfQ.format(qs) : '?'} · ${v > 0 ? '−' + brl.format(v) : 'R$ ?'}<br>
+      <span class="pos">Compra</span> · ${esc(entra || '?')} ${qe > 0 ? nfQ.format(qe) : '?'} · ${v > 0 ? brl.format(v + tx) : 'R$ ?'}<br><span class="muted" style="font-size:12.5px">Troca não mexe na conta do banco.</span>`;
+    const disp = sai ? (carteira(allInv()).find(a => norm(a.ativo) === norm(sai)) || { qtd:0 }).qtd : null;
+    const w = iEl('t-disp');
+    w.classList.toggle('hidden', !(sai && qs > 0 && disp < qs - 1e-9));
+    w.textContent = sai ? `⚠ Saldo de ${sai} pelos lançamentos: ${nfQ.format(disp || 0)}` : '';
+    return;
+  }
+  const simples = simpleMode();
+  iEl('i-qp').classList.toggle('hidden', simples);
+  iEl('i-valor-wrap').classList.toggle('hidden', !simples);
+  const soQtd = iOp === 'Taxa' || iOp === 'Desdobramento';
+  iEl('i-preco-wrap').classList.toggle('hidden', soQtd); iEl('i-taxas-wrap').classList.toggle('hidden', soQtd);
+  iEl('i-qp').style.gridTemplateColumns = soQtd ? '1fr' : '';
+  iEl('lbl-i-qtd').textContent = iOp === 'Taxa' ? 'Quantidade descontada' : iOp === 'Desdobramento' ? 'Cotas recebidas' : 'Qtd';
+  iEl('lbl-i-valor').textContent = iOp === 'Rendimento' ? 'Valor recebido' : iOp === 'Retirada' || iOp === 'Venda' ? 'Valor resgatado' : 'Valor aplicado';
+  iEl('i-cambio-wrap').classList.toggle('hidden', moeda === 'BRL' || soQtd);
+  iEl('lbl-i-cambio').firstChild.textContent = `Câmbio (R$ por 1 ${moeda}) `;
+  const t = invCalc();
+  iEl('i-total-lbl').textContent = iOp === 'Venda' || iOp === 'Retirada' ? 'Total recebido' : 'Total';
+  iEl('i-total').textContent = soQtd ? '—' : money(Math.abs(t.total), moeda) + (moeda !== 'BRL' && t.cambio > 0 ? ` · ${brl.format(Math.abs(t.total) * t.cambio)}` : '');
+  iEl('i-mexe-wrap').classList.toggle('hidden', soQtd);
+  const volta = iOp === 'Venda' || iOp === 'Retirada' || iOp === 'Rendimento';
+  iEl('i-mexe-t').textContent = volta ? '🏦 Voltou para a minha conta' : '🏦 Saiu da minha conta';
+  iEl('i-mexe-s').textContent = volta ? (iEl('i-mexe').checked ? 'Entra no saldo do mês' : 'Ficou na corretora / reinvestido') : (iEl('i-mexe').checked ? 'Sai do saldo do mês' : 'Pago com saldo da corretora');
+}
+// monta qtd/preço/taxas/total como ficam na planilha (venda e retirada com quantidade negativa)
+function invCalc(){
+  const q = Math.abs(parseNum(iEl('i-qtd').value) || 0), p = parseNum(iEl('i-preco').value) || 0, tx = parseNum(iEl('i-taxas').value) || 0;
+  const v = parseNum(iEl('i-valor').value) || 0, cambio = parseNum(iEl('i-cambio').value) || 0;
+  let qtd, preco, taxas = 0;
+  if (iOp === 'Taxa') { qtd = -q; preco = 0; }
+  else if (iOp === 'Desdobramento') { qtd = q; preco = 0; }
+  else if (simpleMode()) {
+    const neg = iOp === 'Retirada' || iOp === 'Venda';
+    // editando um rendimento "cotas × valor" sem mudar o valor: mantém o detalhe
+    if (iOrig && Math.abs(Math.abs(+iOrig.total) - v) < 0.005 && iOrig.op === iOp) { qtd = +iOrig.qtd; preco = +iOrig.preco; taxas = +iOrig.taxas || 0; }
+    else { qtd = neg ? -1 : 1; preco = v; }
+  } else { qtd = iOp === 'Venda' ? -q : q; preco = p; taxas = tx; }
+  const total = Math.round((qtd * preco + taxas) * 100) / 100;
+  return { qtd, preco, taxas, total, cambio, q, v };
+}
+function iSetOp(op){
+  iOp = op;
+  iEl('i-op').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.op === op));
+  iEl('i-normal').classList.toggle('hidden', op === 'Troca');
+  iEl('i-troca').classList.toggle('hidden', op !== 'Troca');
+  iEl('i-op-hint').textContent = { Troca:'Ex.: USDT → BTC. Grava a venda de um e a compra do outro.', Taxa:'Reduz a quantidade sem ser venda (ex.: taxa de transferência de cripto).',
+    Retirada:'Resgate de renda fixa / caixinha.', Rendimento:'Provento de FII/ação ou rendimento de renda fixa.' }[op] || '';
+  if (!iMexeTouched) iEl('i-mexe').checked = mexePadrao();
+  iRecalc();
+}
+function iFillAtivo(nome){
+  const a = carteira(allInv()).find(x => norm(x.ativo) === norm(nome));
+  if (!a) return;
+  iEl('i-ativo').value = a.ativo; iEl('i-tipo').value = a.tipo || ''; iEl('i-banco').value = a.banco || ''; iEl('i-moeda').value = a.moeda || 'BRL';
+  if (!iMexeTouched) iEl('i-mexe').checked = mexePadrao();
+  iRecalc();
+}
+function iRecentes(){
+  const vistos = [], all = allInv().slice().sort((a, b) => b.data.localeCompare(a.data));
+  for (const r of all) { if (!vistos.includes(r.ativo)) vistos.push(r.ativo); if (vistos.length >= 6) break; }
+  iEl('i-rec-wrap').classList.toggle('hidden', !vistos.length || !!iEditId);
+  iEl('i-recentes').innerHTML = vistos.map(a => `<button type="button" data-rec="${esc(a)}">${esc(a)}</button>`).join('');
+}
+function resetInvForm(){
+  iEditId = null; iOrig = null; iMexeTouched = false;
+  const all = allInv();
+  setOptions('i-bancos', all.map(r => r.banco)); setOptions('i-tipos', all.map(r => r.tipo)); setOptions('i-ativos-dl', all.map(r => r.ativo));
+  ['i-ativo', 'i-tipo', 'i-banco', 'i-qtd', 'i-preco', 'i-taxas', 'i-valor', 'i-cambio', 'i-obs', 't-sai', 't-sai-q', 't-entra', 't-entra-q', 't-valor', 't-taxa'].forEach(id => iEl(id).value = '');
+  iEl('i-moeda').value = 'BRL'; iEl('i-data').value = todayISO();
+  iEl('i-kind').classList.toggle('hidden', false);
+  iEl('i-op').querySelector('[data-op=Troca]').classList.remove('hidden');
+  iEl('i-op').querySelector('[data-op=Desdobramento]').classList.add('hidden');
+  iEl('i-delete').classList.add('hidden'); iDisarm();
+  closeAtivoCombo(); iRecentes();
+  iSetOp('Compra');
+}
+function fillInvForm(r){
+  iEditId = r.id; iOrig = r; iMexeTouched = true;
+  iEl('i-kind').classList.add('hidden'); iEl('i-rec-wrap').classList.add('hidden');
+  iEl('i-op').querySelector('[data-op=Troca]').classList.add('hidden');
+  iEl('i-op').querySelector('[data-op=Desdobramento]').classList.toggle('hidden', r.op !== 'Desdobramento');
+  iEl('i-data').value = r.data; iEl('i-ativo').value = r.ativo; iEl('i-tipo').value = r.tipo || ''; iEl('i-banco').value = r.banco || '';
+  iEl('i-moeda').value = r.moeda || 'BRL'; iEl('i-obs').value = r.obs || ''; iEl('i-mexe').checked = !!r.mexe;
+  iEl('i-qtd').value = fmtIn(Math.abs(+r.qtd)); iEl('i-preco').value = fmtIn(+r.preco); iEl('i-taxas').value = fmtIn(+r.taxas);
+  iEl('i-valor').value = fmtIn(Math.abs(+r.total));
+  iEl('i-cambio').value = r.moeda !== 'BRL' && Number.isFinite(r.totalBrl) && r.total ? fmtIn(Math.round(Math.abs(r.totalBrl / r.total) * 10000) / 10000) : '';
+  iEl('i-delete').classList.remove('hidden');
+  iSetOp(INV_OPS_ALL.includes(r.op) ? r.op : 'Compra');
+}
+// combo de ativos: mostra os que já existem com tipo, banco e quantidade
+let aIdx = -1;
+function openAtivoCombo(){
+  const q = norm(iEl('i-ativo').value), list = iEl('i-ativo-list');
+  const ativos = carteira(allInv()).filter(a => !q || norm(a.ativo).includes(q)).sort((a, b) => (b.aberto - a.aberto) || b.valor - a.valor).slice(0, 8);
+  const novo = q && !ativos.some(a => norm(a.ativo) === q);
+  if (!ativos.length && !novo) return closeAtivoCombo();
+  list.innerHTML = ativos.map((a, i) => `<li role="option" id="ia-${i}" data-v="${esc(a.ativo)}"><b>${esc(a.ativo)}</b> <span class="muted" style="font-size:13px">· ${esc(a.tipo || '')}${a.banco ? ' · ' + esc(a.banco) : ''}${a.aberto && !a.rf ? ' · ' + nfQ.format(a.qtd) : ''}</span></li>`).join('')
+    + (novo ? `<li role="option" class="new" data-novo="1">＋ Novo ativo "${esc(iEl('i-ativo').value.trim())}"</li>` : '');
+  list.classList.remove('hidden'); iEl('i-ativo').setAttribute('aria-expanded', 'true'); aIdx = -1;
+}
+function closeAtivoCombo(){ iEl('i-ativo-list').classList.add('hidden'); iEl('i-ativo').setAttribute('aria-expanded', 'false'); }
+iEl('i-ativo').addEventListener('focus', openAtivoCombo);
+iEl('i-ativo').addEventListener('input', () => { openAtivoCombo(); });
+iEl('i-ativo').addEventListener('blur', () => setTimeout(() => { closeAtivoCombo(); const a = carteira(allInv()).find(x => norm(x.ativo) === norm(iEl('i-ativo').value)); if (a && !iEditId && !iEl('i-tipo').value) iFillAtivo(a.ativo); }, 150));
+iEl('i-ativo-list').addEventListener('pointerdown', e => e.preventDefault());
+iEl('i-ativo-list').addEventListener('click', e => {
+  const li = e.target.closest('li'); if (!li) return;
+  closeAtivoCombo();
+  if (li.dataset.novo) { iEl('i-ativo').value = iEl('i-ativo').value.trim(); iEl('i-tipo').focus(); return; }
+  iFillAtivo(li.dataset.v); (simpleMode() ? iEl('i-valor') : iEl('i-qtd')).focus();
+});
+iEl('i-ativo').addEventListener('keydown', e => {
+  const opts = [...iEl('i-ativo-list').children]; if (iEl('i-ativo-list').classList.contains('hidden') || !opts.length) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); aIdx = (aIdx + (e.key === 'ArrowDown' ? 1 : -1) + opts.length) % opts.length; opts.forEach((o, i) => o.setAttribute('aria-selected', i === aIdx)); }
+  else if (e.key === 'Enter' && aIdx >= 0) { e.preventDefault(); opts[aIdx].click(); }
+  else if (e.key === 'Escape') closeAtivoCombo();
+});
+iEl('i-op').addEventListener('click', e => { const b = e.target.closest('[data-op]'); if (b) iSetOp(b.dataset.op); });
+iEl('i-recentes').addEventListener('click', e => { const b = e.target.closest('[data-rec]'); if (!b) return; iFillAtivo(b.dataset.rec); (simpleMode() ? iEl('i-valor') : iEl('i-qtd')).focus(); });
+iEl('i-mexe').addEventListener('change', () => { iMexeTouched = true; iRecalc(); });
+['i-qtd', 'i-preco', 'i-taxas', 'i-valor', 'i-cambio', 'i-moeda', 't-sai', 't-sai-q', 't-entra', 't-entra-q', 't-valor', 't-taxa'].forEach(id => iEl(id).addEventListener('input', iRecalc));
+iEl('i-tipo').addEventListener('input', iRecalc);
+iEl('i-banco').addEventListener('change', () => { if (!iMexeTouched) { iEl('i-mexe').checked = mexePadrao(); iRecalc(); } });
+iEl('i-kind').addEventListener('click', e => { if (e.target.closest('[data-kind=conta]')) location.replace('#/novo'); });
+$('#f-kind').addEventListener('click', e => { if (e.target.closest('[data-kind=inv]')) location.replace('#/novo-inv'); });
+iEl('i-cancel').addEventListener('click', () => back());
+
+iEl('iform').addEventListener('submit', e => {
+  e.preventDefault();
+  const data = iEl('i-data').value, banco = iEl('i-banco').value.trim(), obs = iEl('i-obs').value.trim();
+  if (!data) return toast('Informe a data');
+  const all = allInv(), cart = carteira(all);
+  const grafia = nome => (cart.find(a => norm(a.ativo) === norm(nome)) || {}).ativo || nome;   // reaproveita "MXRF11" se digitou "mxrf11"
+  if (iOp === 'Troca') {
+    const sai = grafia(iEl('t-sai').value.trim()), entra = grafia(iEl('t-entra').value.trim());
+    const qs = parseNum(iEl('t-sai-q').value), qe = parseNum(iEl('t-entra-q').value), v = parseNum(iEl('t-valor').value), tx = parseNum(iEl('t-taxa').value) || 0;
+    if (!sai || !entra) return toast('Informe o que sai e o que entra');
+    if (!(qs > 0) || !(qe > 0)) return toast('Informe as duas quantidades');
+    if (!(v > 0)) return toast('Informe o valor da troca em R$');
+    const tipoDe = n => (cart.find(a => a.ativo === n) || {}).tipo || 'Crypto';
+    const r2 = n => Math.round(n * 100) / 100;
+    enqueue('add', { id: uid(), data, ativo: sai, banco, tipo: tipoDe(sai), op:'Venda', qtd: -qs, preco: v / qs, taxas:0, total: r2(-v), moeda:'BRL', totalBrl: r2(-v), mexe:false, obs: `Troca ${sai} → ${entra}${obs ? ' · ' + obs : ''}` }, 'inv');
+    enqueue('add', { id: uid(), data, ativo: entra, banco, tipo: tipoDe(entra), op:'Compra', qtd: qe, preco: v / qe, taxas: tx, total: r2(v + tx), moeda:'BRL', totalBrl: r2(v + tx), mexe:false, obs: `Troca ${sai} → ${entra} (pago com ${nfQ.format(qs)} ${sai})${obs ? ' · ' + obs : ''}` }, 'inv');
+    render(); back();
+    return sendNow('Troca salva (2 lançamentos) ✓');
+  }
+  const ativo = grafia(iEl('i-ativo').value.trim()), tipo = iEl('i-tipo').value.trim(), moeda = (iEl('i-moeda').value.trim() || 'BRL').toUpperCase();
+  if (!ativo) { iEl('i-ativo').focus(); return toast('Informe o ativo'); }
+  if (!tipo) { iEl('i-tipo').focus(); return toast('Informe o tipo (ex.: FIIs, Renda Fixa, Crypto)'); }
+  const c = invCalc();
+  if (iOp === 'Taxa' || iOp === 'Desdobramento') { if (!(c.q > 0)) return toast('Informe a quantidade'); }
+  else if (simpleMode()) { if (!(c.v > 0)) { iEl('i-valor').focus(); return toast('Informe o valor'); } }
+  else { if (!(c.q > 0)) { iEl('i-qtd').focus(); return toast('Informe a quantidade'); } if (!(c.preco > 0)) { iEl('i-preco').focus(); return toast('Informe o preço unitário'); } }
+  let totalBrl = moeda === 'BRL' ? c.total : null;
+  if (moeda !== 'BRL') {
+    if (c.cambio > 0) totalBrl = Math.round(c.total * c.cambio * 100) / 100;
+    else if (iOrig && Math.abs(+iOrig.total - c.total) < 0.005 && Number.isFinite(iOrig.totalBrl)) totalBrl = iOrig.totalBrl;
+  }
+  const rec = { id: iEditId || uid(), data, ativo, banco, tipo, op: iOp, qtd: c.qtd, preco: c.preco, taxas: c.taxas, total: c.total, moeda, totalBrl,
+    mexe: iOp === 'Taxa' || iOp === 'Desdobramento' ? false : iEl('i-mexe').checked, obs };
+  enqueue(iEditId ? 'update' : 'add', rec, 'inv');
+  render(); back();
+  sendNow(iEditId ? 'Alteração salva ✓' : `${iOp === 'Compra' && isRF(tipo) ? 'Aplicação' : iOp} salva ✓`);
+});
+let iDelT;
+function iDisarm(){ clearTimeout(iDelT); const b = iEl('i-delete'); b.classList.remove('armed'); b.textContent = 'Excluir lançamento'; }
+iEl('i-delete').addEventListener('click', () => {
+  const b = iEl('i-delete');
+  if (!b.classList.contains('armed')) { b.classList.add('armed'); b.textContent = 'Toque de novo para confirmar'; iDelT = setTimeout(iDisarm, 3500); return; }
+  iDisarm();
+  enqueue('delete', { id: iEditId }, 'inv');
+  render(); back();
+  sendNow('Lançamento excluído ✓');
+});
+
 /* ================= CONFIG ================= */
 function renderConfig(){
   $('#c-url').value = cfg.url || '';
@@ -1836,8 +2436,8 @@ function renderHist(){
 }
 function renderSyncInfo(){
   const el = $('#sync-info'); if (!el) return;
-  const n = myQueue().length;
-  el.textContent = `${records.length} registro(s) da planilha no aparelho · ${n} alteração(ões) pendente(s) de envio`;
+  const n = myAllQueue().length;
+  el.textContent = `${records.length} registro(s) da planilha no aparelho${inv ? ` · ${inv.length} lançamento(s) de investimento` : ''} · ${n} alteração(ões) pendente(s) de envio`;
   $('#btn-flush').disabled = !n;
 }
 $('#hist').addEventListener('click', e => {
@@ -1851,7 +2451,7 @@ $('#cfg-form').addEventListener('submit', e => {
   const url = $('#c-url').value.trim();
   if (url && !/^https:\/\/script\.google(usercontent)?\.com\//.test(url)) return toast('A URL deve começar com https://script.google.com/');
   const changed = url !== cfg.url;
-  if (changed && myQueue().length) return toast('Há alterações não enviadas. Conecte-se à internet e envie antes de trocar a URL.');
+  if (changed && myAllQueue().length) return toast('Há alterações não enviadas. Conecte-se à internet e envie antes de trocar a URL.');
   cfg = { url };
   store.set(K.cfg, cfg);
   if (url) { urlHist = [url, ...urlHist.filter(u => u !== url)].slice(0, 10); store.set(K.hist, urlHist); }
@@ -1869,7 +2469,7 @@ $('#btn-test').addEventListener('click', async () => {
   finally { cfg = prev; }
 });
 $('#btn-logout').addEventListener('click', async () => {
-  if (myQueue().length) return toast('Há alterações não enviadas. Conecte-se à internet e envie antes de sair.');
+  if (myAllQueue().length) return toast('Há alterações não enviadas. Conecte-se à internet e envie antes de sair.');
   const key = session && session.key;
   try { if (key) await api('logout'); } catch {}
   try { window.google && google.accounts.id.disableAutoSelect(); } catch {}
@@ -1979,21 +2579,41 @@ function route(){
   const h = location.hash;
   const editId = h.startsWith('#/editar/') ? decodeURIComponent(h.slice(9)) : null;
   const monthKey = /^#\/mes\/\d{4}-\d{2}$/.test(h) ? h.slice(6) : null;
-  let scr = (h === '#/novo' || editId) ? 'form' : h === '#/config' ? 'config' : monthKey ? 'month' : h === '#/parcelas' ? 'parcelas' : 'home';
+  const invEditId = h.startsWith('#/editar-inv/') ? decodeURIComponent(h.slice(13)) : null;
+  const ativoNome = h.startsWith('#/ativo/') ? decodeURIComponent(h.slice(8)) : null;
+  let scr = (h === '#/novo' || editId) ? 'form' : h === '#/config' ? 'config' : monthKey ? 'month' : h === '#/parcelas' ? 'parcelas'
+    : h === '#/investimentos' ? 'inv' : ativoNome !== null ? 'ativo' : (h === '#/novo-inv' || invEditId) ? 'invform' : 'home';
   if (scr !== 'config' && cfg.url && !session) scr = 'login';
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === 'screen-' + scr));
-  document.body.classList.toggle('form-mode', scr === 'form');
+  document.body.classList.toggle('form-mode', scr === 'form' || scr === 'invform');
   document.body.classList.toggle('login-mode', scr === 'login');
   $('#nav-home').classList.toggle('active', scr === 'home');
   $('#nav-config').classList.toggle('active', scr === 'config');
-  $('#title').textContent = scr === 'form' ? (editId ? 'Editar conta' : 'Nova conta') : scr === 'config' ? 'Ajustes' : scr === 'month' ? monthLabel(monthKey) : scr === 'parcelas' ? 'Parcelas' : 'Minhas Contas';
-  $('#btn-back').classList.toggle('hidden', scr !== 'month' && scr !== 'parcelas');
+  $('#title').textContent = scr === 'form' ? (editId ? 'Editar conta' : 'Nova conta') : scr === 'config' ? 'Ajustes' : scr === 'month' ? monthLabel(monthKey) : scr === 'parcelas' ? 'Parcelas'
+    : scr === 'inv' ? 'Investimentos' : scr === 'ativo' ? ativoNome : scr === 'invform' ? (invEditId ? 'Editar investimento' : 'Novo lançamento') : 'Minhas Contas';
+  $('#btn-back').classList.toggle('hidden', !['month', 'parcelas', 'inv', 'ativo'].includes(scr));
+  if (scr === 'inv') renderInv();
+  if (scr === 'ativo') renderAtivo(ativoNome);
+  if (scr === 'invform') {
+    if (inv === null) { toast('Investimentos não estão ligados no script'); location.replace('#/'); return; }
+    resetInvForm();
+    if (invEditId) {
+      const r = findInv(invEditId);
+      if (r) fillInvForm(r);
+      else { toast('Lançamento não encontrado'); location.replace('#/investimentos'); return; }
+    } else if (invPrefill) {
+      if (invPrefill.ativo) iFillAtivo(invPrefill.ativo);
+      if (invPrefill.op) iSetOp(invPrefill.op);
+      invPrefill = null;
+    }
+  }
   if (scr === 'parcelas') renderParcelas();
   if (scr === 'month') renderMonth(monthKey);
   if (scr === 'login') showLogin();
   $('#btn-sync').classList.toggle('hidden', scr !== 'home');
   if (scr === 'form') {
     resetForm();
+    $('#f-kind').classList.toggle('hidden', inv === null || !!editId || !!prefill);
     if (prefill && !editId) { applyPrefill(prefill); prefill = null; }
     if (editId) {
       const r = findRecord(editId);

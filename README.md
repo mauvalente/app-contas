@@ -105,6 +105,23 @@ Anote o endereço, sem barra no final. Ele é usado no passo 2.
 - **Recentes** (topo do formulário): as últimas descrições usadas. Um toque preenche tipo, forma, cartão e categoria; só falta o valor.
 - **Fatura automática**: quando uma fatura **fecha** (e ainda não venceu), o app cria sozinho o "A pagar" dela, com o total das compras, na data do vencimento. Se você lançar uma compra atrasada naquela fatura, o valor acompanha enquanto ela não for paga. Faturas que já venceram continuam com o botão **Lançar pagamento**, porque provavelmente já foram pagas por fora.
 
+## Investimentos (opcional)
+
+Os investimentos ficam numa **outra planilha** (a sua de investimentos), na aba **Lançamentos v2**. O mesmo script lê e escreve nela, então a URL e o login continuam os mesmos.
+
+1. No `Code.gs`, preencha `INVESTIMENTOS` com o seu e-mail, o ID da planilha de investimentos (está na URL: `docs.google.com/spreadsheets/d/<ID>/edit`) e o nome da aba. Quem não estiver ali não vê a parte de investimentos.
+2. No editor do Apps Script, rode **setup** (▶ Executar) e autorize de novo: agora o Google pede acesso às suas planilhas, porque o script abre a de investimentos.
+3. Implantar → Gerenciar implantações → ✏️ → Nova versão.
+
+No app:
+
+- **Tela inicial**: quadro **Investimentos** abaixo dos Cartões (total investido, alocação, investido e proventos do mês). O mês atual mostra **Investido no mês**.
+- **Investimentos**: abas **Ativos** (quantidade, preço médio, investido e % da carteira, por tipo), **Proventos** (por mês) e **Movimentos**. Tocar num ativo abre o histórico dele; tocar num movimento abre para editar ou excluir.
+- **Cadastro**: no **+**, escolha **Investimento**. Operações: Compra, Venda, Rendimento, Troca, Retirada (renda fixa) e Taxa (reduz a quantidade sem ser venda). Para renda fixa e rendimentos basta o valor. Em dólar, informe o câmbio ou deixe em branco para a planilha calcular o "Total R$" pelo câmbio do dia.
+- **Troca** (ex.: USDT → BTC): uma tela só; o app grava a venda de um e a compra do outro.
+- **Mexe na conta**: marque quando o dinheiro saiu do banco (ou voltou para ele). Só esses entram no saldo do mês. Compra paga com saldo da corretora e proventos que ficam lá não mexem no saldo.
+- Os valores são pelo custo (quanto foi investido); cotação do dia fica para depois.
+
 ## Testar no computador
 
 `python3 -m http.server 8000` dentro da pasta e abra `http://localhost:8000`. Lembre de ter colocado `http://localhost:8000` nas origens autorizadas do passo 2.
