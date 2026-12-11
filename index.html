@@ -571,7 +571,7 @@ body.form-mode .toast{bottom:24px}
         </div>
         <div class="row2 field">
           <div><label class="lbl" for="i-tipo">Tipo</label><input class="input" id="i-tipo" list="i-tipos" placeholder="Ex.: FIIs" autocapitalize="words"></div>
-          <div><label class="lbl" for="i-moeda">Moeda</label><input class="input" id="i-moeda" list="i-moedas" value="BRL" autocapitalize="characters" maxlength="5"></div>
+          <div><label class="lbl" for="i-moeda">Moeda do preço</label><input class="input" id="i-moeda" list="i-moedas" value="BRL" autocapitalize="characters" maxlength="5"></div>
         </div>
         <datalist id="i-moedas"><option value="BRL"><option value="USD"><option value="EUR"></datalist>
         <div class="row3 field" id="i-qp">
@@ -1941,6 +1941,9 @@ const INV_OPS_ALL = ['Compra', 'Venda', 'Rendimento', 'Troca', 'Retirada', 'Taxa
 const isRF = tipo => /renda fixa|previd|tesouro|cdb|lci|lca|caixinha|poupan/i.test(tipo || '');
 const grupoDe = tipo => isRF(tipo) ? 'Renda fixa' : /fii|fiagro/i.test(tipo || '') ? 'FIIs' : /cript|crypto/i.test(tipo || '') ? 'Cripto'
   : /d[oó]lar|exterior|usd|rv\s*-/i.test(tipo || '') ? 'Exterior' : /a[cç][oõ]es/i.test(tipo || '') ? 'Ações' : (tipo || 'Outros');
+const isCripto = tipo => grupoDe(tipo) === 'Cripto';
+// rendimento de cripto chega em moedas (staking, earn): soma na quantidade, como uma compra pelo valor do dia
+const rendEmUnidades = r => r.op === 'Rendimento' && isCripto(r.tipo);
 const GRUPO_COR = { 'Renda fixa':'#0f766e', 'FIIs':'#2563eb', 'Cripto':'#d97706', 'Exterior':'#7c3aed', 'Ações':'#db2777' };
 const corDe = g => GRUPO_COR[g] || '#64748b';
 const nfQ = new Intl.NumberFormat('pt-BR', { maximumFractionDigits:8 });
@@ -1968,8 +1971,8 @@ function carteira(all){
     let a = m.get(r.ativo);
     if (!a) { a = { ativo: r.ativo, tipo: r.tipo, banco: r.banco, moeda: r.moeda || 'BRL', qtd:0, cq:0, ct:0, rend:0, saldo:0, ult:null, n:0 }; m.set(r.ativo, a); }
     const v = brlOf(r, all);
-    if (r.op !== 'Rendimento') a.qtd += +r.qtd || 0;
-    if (r.op === 'Compra' || r.op === 'Desdobramento') { a.cq += +r.qtd || 0; a.ct += v; }
+    if (r.op !== 'Rendimento' || rendEmUnidades(r)) a.qtd += +r.qtd || 0;
+    if (r.op === 'Compra' || r.op === 'Desdobramento' || rendEmUnidades(r)) { a.cq += +r.qtd || 0; a.ct += v; }
     if (r.op === 'Rendimento') a.rend += v;
     a.saldo += v; a.n++;
     if (!a.ult || r.data >= a.ult.data) { a.ult = r; a.tipo = r.tipo || a.tipo; a.banco = r.banco || a.banco; a.moeda = r.moeda || a.moeda; }
@@ -2156,7 +2159,7 @@ const fmtIn = n => Number.isFinite(n) && n !== 0 ? n.toLocaleString('pt-BR', { m
 let iOp = 'Compra', iEditId = null, iOrig = null, iMexeTouched = false;
 
 function setOptions(dl, list){ iEl(dl).innerHTML = [...new Set(list.filter(Boolean))].sort((a, b) => a.localeCompare(b)).map(v => `<option value="${esc(v)}">`).join(''); }
-const simpleMode = () => iOp === 'Rendimento' || iOp === 'Retirada' || (isRF(iEl('i-tipo').value) && (iOp === 'Compra' || iOp === 'Venda'));
+const simpleMode = () => (iOp === 'Rendimento' && !isCripto(iEl('i-tipo').value)) || iOp === 'Retirada' || (isRF(iEl('i-tipo').value) && (iOp === 'Compra' || iOp === 'Venda'));
 function mexePadrao(){
   const all = allInv(), ativo = iEl('i-ativo').value.trim(), banco = iEl('i-banco').value.trim();
   const ult = f => all.filter(f).sort((a, b) => b.data.localeCompare(a.data))[0];
@@ -2183,7 +2186,7 @@ function iRecalc(){
   const soQtd = iOp === 'Taxa' || iOp === 'Desdobramento';
   iEl('i-preco-wrap').classList.toggle('hidden', soQtd); iEl('i-taxas-wrap').classList.toggle('hidden', soQtd);
   iEl('i-qp').style.gridTemplateColumns = soQtd ? '1fr' : '';
-  iEl('lbl-i-qtd').textContent = iOp === 'Taxa' ? 'Quantidade descontada' : iOp === 'Desdobramento' ? 'Cotas recebidas' : 'Qtd';
+  iEl('lbl-i-qtd').textContent = iOp === 'Taxa' ? 'Quantidade descontada' : iOp === 'Desdobramento' ? 'Cotas recebidas' : iOp === 'Rendimento' ? 'Qtd recebida' : 'Qtd';
   iEl('lbl-i-valor').textContent = iOp === 'Rendimento' ? 'Valor recebido' : iOp === 'Retirada' || iOp === 'Venda' ? 'Valor resgatado' : 'Valor aplicado';
   iEl('i-cambio-wrap').classList.toggle('hidden', moeda === 'BRL' || soQtd);
   iEl('lbl-i-cambio').firstChild.textContent = `Câmbio (R$ por 1 ${moeda}) `;
@@ -2217,7 +2220,7 @@ function iSetOp(op){
   iEl('i-normal').classList.toggle('hidden', op === 'Troca');
   iEl('i-troca').classList.toggle('hidden', op !== 'Troca');
   iEl('i-op-hint').textContent = { Troca:'Ex.: USDT → BTC. Grava a venda de um e a compra do outro.', Taxa:'Reduz a quantidade sem ser venda (ex.: taxa de transferência de cripto).',
-    Retirada:'Resgate de renda fixa / caixinha.', Rendimento:'Provento de FII/ação ou rendimento de renda fixa.' }[op] || '';
+    Retirada:'Resgate de renda fixa / caixinha.', Rendimento:'Provento de FII/ação, rendimento de renda fixa ou de cripto (em cripto, informe a quantidade recebida e o preço).' }[op] || '';
   if (!iMexeTouched) iEl('i-mexe').checked = mexePadrao();
   iRecalc();
 }
