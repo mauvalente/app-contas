@@ -365,6 +365,40 @@ body.form-mode .toast{bottom:24px}
 .dwrap .dshow{position:absolute;left:15px;top:50%;transform:translateY(-50%);pointer-events:none;font-size:16px;color:var(--text)}
 #iform .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #iform .row2.field > div{min-width:0}
+
+/* ---------- ano ---------- */
+body.wide main{max-width:1240px}
+.ano-nav{display:flex;align-items:center;justify-content:flex-end;gap:14px;margin:-6px 2px 8px;font-size:17px}
+.ano-nav button{border:0;background:transparent;color:var(--accent);font-size:22px;font-weight:700;width:34px;height:34px;border-radius:10px}
+.ano-nav button:disabled{color:var(--border)}
+.ano-kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:12px 14px;margin-bottom:10px;text-align:center}
+.ano-kpi span{display:block;font-size:12px;color:var(--muted)}
+.ano-kpi b{font-size:17px}
+.ano-leg{font-size:12px;color:var(--muted);display:flex;gap:4px 12px;flex-wrap:wrap;margin:0 2px 8px}
+.ano-leg i{display:inline-block;width:14px;height:10px;border-radius:3px;vertical-align:-1px;margin-right:3px}
+.ano-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow-x:auto;-webkit-overflow-scrolling:touch}
+table.ano{border-collapse:separate;border-spacing:0;font-size:13px;font-variant-numeric:tabular-nums;min-width:100%}
+table.ano th,table.ano td{padding:8px 9px;text-align:right;white-space:nowrap;border-top:1px solid var(--border)}
+table.ano tr.ah th{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.03em;background:var(--surface);padding-top:14px}
+table.ano tr.ah:first-child th{border-top:0}
+table.ano .c{text-align:left;position:sticky;left:0;z-index:2;background:var(--surface);font-weight:600;min-width:118px;max-width:150px;overflow:hidden;text-overflow:ellipsis;box-shadow:1px 0 0 var(--border)}
+table.ano tr.ah th.c{color:var(--text);font-size:12px}
+table.ano .cm{box-shadow:inset 2px 0 0 var(--accent),inset -2px 0 0 var(--accent)}
+table.ano tr.ah th.cm{color:var(--accent)}
+table.ano td.z{color:#b9c4c1}
+table.ano .tot{font-weight:700;background:var(--surface-2)}
+table.ano .avg{color:var(--muted);background:var(--surface-2)}
+table.ano tr.sum td{font-weight:750;background:var(--surface-2)}
+table.ano tr.sum td.c{background:var(--surface-2)}
+table.ano td.tap{cursor:pointer}
+table.ano td.tap:active{filter:brightness(.92)}
+.nv{display:inline-block;font-size:9.5px;font-weight:800;color:#fff;background:#7c3aed;border-radius:5px;padding:0 4px;margin-left:4px;vertical-align:1px}
+.stop{font-size:10.5px;color:var(--muted);font-weight:500}
+#ano-modal .sheet{max-height:80vh;overflow:auto}
+#ano-modal .grip{width:38px;height:4px;border-radius:2px;background:var(--border);margin:-6px auto 12px}
+.as-h{display:flex;justify-content:space-between;gap:10px;font-size:16px}
+.as-sub{font-size:13px;color:var(--muted);margin:2px 0 6px}
+.ano-link{width:100%;border:0;border-top:1px solid var(--border);background:transparent;display:flex;justify-content:space-between;align-items:center;padding:12px 0 2px;margin-top:8px;font-size:14px;color:var(--text)}
 </style>
 </head>
 <body>
@@ -397,6 +431,11 @@ body.form-mode .toast{bottom:24px}
   <!-- ============ PARCELAS ============ -->
   <section class="screen" id="screen-parcelas" aria-label="Parcelas">
     <div id="parc-view"></div>
+  </section>
+
+  <!-- ============ ANO ============ -->
+  <section class="screen" id="screen-ano" aria-label="Ano">
+    <div id="ano-view"></div>
   </section>
 
   <!-- ============ INVESTIMENTOS ============ -->
@@ -739,6 +778,8 @@ body.form-mode .toast{bottom:24px}
     <button type="button" class="btn danger hidden" id="cm-del">Remover cartão</button>
   </form>
 </div>
+
+<div class="modal" id="ano-modal" hidden role="dialog" aria-modal="true"><div class="sheet" id="ano-sheet"></div></div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -1161,7 +1202,8 @@ function chartHtml(all, today){
   const h = v => Math.round(v / max * 92);
   return `<section class="chart-box" aria-label="Últimos 6 meses"><h2>Últimos 6 meses <small><i class="e" style="background:var(--in)"></i>entradas<i style="background:var(--out)"></i>saídas</small></h2>
     <div class="chart">${keys.map((k, i) => `<button type="button" class="b${k === cur ? ' now' : ''}" data-month="${k}" title="${monthLabel(k)}: +${brl.format(stats[i].ent)} / −${brl.format(stats[i].sai)}">
-      <span class="bs"><i class="e" style="height:${h(stats[i].ent)}px"></i><i class="s" style="height:${h(stats[i].sai)}px"></i></span>${shortMonth(k)}</button>`).join('')}</div></section>`;
+      <span class="bs"><i class="e" style="height:${h(stats[i].ent)}px"></i><i class="s" style="height:${h(stats[i].sai)}px"></i></span>${shortMonth(k)}</button>`).join('')}</div>
+    <button type="button" class="ano-link" data-goto="#/ano"><span>📊 <b>Ver o ano</b> <span class="muted" style="font-size:13px">· categorias mês a mês</span></span><span style="color:var(--accent);font-weight:700">›</span></button></section>`;
 }
 
 function emptyHtml(){
@@ -1175,6 +1217,7 @@ function render(){
   if (location.hash.startsWith('#/mes/')) renderMonth(location.hash.slice(6));
   if (location.hash === '#/parcelas') renderParcelas();
   if (location.hash === '#/investimentos') renderInv();
+  if (location.hash === '#/ano') renderAno();
   if (location.hash.startsWith('#/ativo/')) renderAtivo(decodeURIComponent(location.hash.slice(8)));
   if (!rendering) Native.scheduleSoon();
 }
@@ -2355,6 +2398,113 @@ iEl('i-delete').addEventListener('click', () => {
   sendNow('Lançamento excluído ✓');
 });
 
+/* ================= ANO ================= */
+// Categorias × meses do ano. Cor = comparação com a média da própria categoria (só meses com valor; o mês atual
+// fica sem cor e fora da média, porque ainda está incompleto). Mesmas regras da aba "Por categoria".
+let anoSel = null;
+const nf0 = new Intl.NumberFormat('pt-BR', { maximumFractionDigits:0 });
+const catDe = r => (r.categoria || '').trim() || 'Sem categoria';
+function anoDados(ano){
+  const todos = visibleRecords(allRecords()), today = todayISO();
+  const anoAtual = +today.slice(0, 4), curIdx = ano === anoAtual ? +today.slice(5, 7) - 1 : 12; // meses < curIdx estão completos
+  const meses = Array.from({ length:12 }, (_, i) => `${ano}-${pad(i + 1)}`);
+  const primeiroMes = todos.reduce((m, r) => (r.data && (!m || r.data < m)) ? r.data : m, '').slice(0, 7);
+  const bloco = (filtro, receita) => {
+    const cats = new Map();
+    todos.filter(filtro).forEach(r => {
+      const k = (r.data || '').slice(0, 7), c = catDe(r);
+      if (!cats.has(c)) cats.set(c, new Map());
+      cats.get(c).set(k, (cats.get(c).get(k) || 0) + +r.valor);
+    });
+    const linhas = [];
+    cats.forEach((porMes, c) => {
+      const v = meses.map(k => porMes.get(k) || 0);
+      const tot = v.reduce((a, b) => a + b, 0);
+      if (!tot) return;
+      const base = v.filter((x, i) => x > 0 && i < curIdx);
+      const media = base.length ? base.reduce((a, b) => a + b, 0) / base.length : (v.filter(x => x > 0)[0] || 0);
+      // novo: primeira vez sem nada nos 12 meses anteriores (só depois de 3 meses de histórico no app, senão tudo seria "novo")
+      let novo = -1;
+      const fi = v.findIndex(x => x > 0);
+      if (fi >= 0 && primeiroMes && meses[fi] >= addMonths(primeiroMes, 3)) {
+        let antes = false;
+        for (let k = 1; k <= 12 && !antes; k++) { const m = addMonths(meses[fi], -k); if (m < primeiroMes) break; antes = (porMes.get(m) || 0) > 0; }
+        if (!antes) novo = fi;
+      }
+      // parou: tinha em pelo menos 3 meses e sumiu nos últimos meses completos
+      const usados = v.map((x, i) => x > 0 ? i : -1).filter(i => i >= 0 && i < curIdx);
+      const parou = usados.length >= 3 && usados[usados.length - 1] < curIdx - 2 && !v.slice(usados[usados.length - 1] + 1).some(x => x > 0);
+      linhas.push({ c, v, tot, media, novo, parou, receita });
+    });
+    linhas.sort((a, b) => b.tot - a.tot);
+    return linhas;
+  };
+  // todos os anos entram no mapa (para saber se a categoria é nova); só aparecem as que têm valor no ano
+  const gastos = bloco(isGasto, false);
+  const receb = bloco(isReceita, true);
+  const invest = inv === null ? null : meses.map(k => { const m = invMes(k); return m.investido - m.voltou; });
+  const anos = [...new Set(todos.map(r => +(r.data || '').slice(0, 4)).filter(Boolean))];
+  return { ano, meses, curIdx, anoAtual, gastos, receb, invest, minAno: Math.min(anoAtual, ...anos), today };
+}
+function corCel(v, media, receita){
+  if (!v || !media) return '';
+  const d = (v - media) / media; if (Math.abs(d) < 0.08) return '';
+  const a = Math.min(0.55, Math.abs(d) * 0.6 + 0.08), bom = receita ? d > 0 : d < 0;
+  return bom ? `background:rgba(21,128,61,${(a * 0.75).toFixed(2)})` : `background:rgba(234,88,12,${a.toFixed(2)})`;
+}
+function renderAno(){
+  const D = anoDados(anoSel || +todayISO().slice(0, 4));
+  const { ano, meses, curIdx } = D;
+  const somaCol = (ls, i) => ls.reduce((t, l) => t + l.v[i], 0);
+  const totG = D.gastos.reduce((t, l) => t + l.tot, 0), totR = D.receb.reduce((t, l) => t + l.tot, 0);
+  const totI = D.invest ? D.invest.reduce((a, b) => a + b, 0) : 0;
+  const curCls = i => ano === D.anoAtual && i === curIdx ? ' cm' : '';
+  const futuro = i => ano === D.anoAtual && i > curIdx;
+  const cel = (v, i, extra = '') => `<td class="${v ? '' : 'z'}${curCls(i)}"${extra}>${futuro(i) ? '' : v ? nf0.format(v) : '—'}</td>`;
+  const head = nome => `<tr class="ah"><th class="c">${nome}</th>${meses.map((k, i) => `<th class="${curCls(i).trim()}">${shortMonth(k)}</th>`).join('')}<th class="tot">Total</th><th class="avg">Média</th></tr>`;
+  const linhas = ls => ls.map(l => `<tr><td class="c" title="${esc(l.c)}">${esc(l.c)}${l.novo >= 0 ? '<span class="nv">NOVO</span>' : ''}${l.parou ? ' <span class="stop">· parou</span>' : ''}</td>${
+    l.v.map((v, i) => futuro(i) ? `<td class="${curCls(i).trim()}"></td>` : `<td class="${v ? '' : 'z'}${curCls(i)}${v ? ' tap' : ''}"${v ? ` data-cel="${l.receita ? 'r' : 'g'}|${esc(l.c)}|${meses[i]}"` : ''} style="${curCls(i) || futuro(i) ? '' : corCel(v, l.media, l.receita)}">${v ? nf0.format(v) : '—'}</td>`).join('')
+  }<td class="tot">${nf0.format(l.tot)}</td><td class="avg">${nf0.format(Math.round(l.media))}</td></tr>`).join('');
+  const total = (ls, nome) => `<tr class="sum"><td class="c">${nome}</td>${meses.map((_, i) => cel(somaCol(ls, i), i)).join('')}<td class="tot">${nf0.format(ls.reduce((t, l) => t + l.tot, 0))}</td><td class="avg">—</td></tr>`;
+  let body = head('Gastos') + (D.gastos.length ? linhas(D.gastos) + total(D.gastos, 'Total') : `<tr><td class="c muted">Nenhum gasto</td><td colspan="14"></td></tr>`);
+  body += head('Recebimentos') + (D.receb.length ? linhas(D.receb) + total(D.receb, 'Total') : `<tr><td class="c muted">Nenhum recebimento</td><td colspan="14"></td></tr>`);
+  const sobrou = meses.map((_, i) => somaCol(D.receb, i) - somaCol(D.gastos, i) - (D.invest ? D.invest[i] : 0));
+  body += `<tr class="ah"><th class="c">Resultado</th>${meses.map((k, i) => `<th class="${curCls(i).trim()}">${shortMonth(k)}</th>`).join('')}<th class="tot">Total</th><th class="avg"></th></tr>`;
+  if (D.invest) body += `<tr><td class="c">📈 Investido</td>${D.invest.map((v, i) => cel(v, i)).join('')}<td class="tot">${nf0.format(totI)}</td><td class="avg"></td></tr>`;
+  body += `<tr class="sum"><td class="c">Sobrou</td>${sobrou.map((v, i) => futuro(i) ? `<td class="${curCls(i).trim()}"></td>` : `<td class="${curCls(i).trim()}" style="color:${v < 0 ? 'var(--out)' : 'var(--in)'}">${nf0.format(v)}</td>`).join('')}<td class="tot" style="color:${totR - totG - totI < 0 ? 'var(--out)' : 'var(--in)'}">${nf0.format(totR - totG - totI)}</td><td class="avg"></td></tr>`;
+  $('#ano-view').innerHTML = `<div class="ano-nav"><button type="button" data-ano="${ano - 1}" ${ano - 1 < D.minAno ? 'disabled' : ''} aria-label="Ano anterior">‹</button><b>${ano}</b><button type="button" data-ano="${ano + 1}" ${ano + 1 > D.anoAtual ? 'disabled' : ''} aria-label="Próximo ano">›</button></div>
+    <div class="ano-kpi"><div><span>Recebido no ano</span><b class="num pos">${nf0.format(totR)}</b></div><div><span>Gasto no ano</span><b class="num neg">${nf0.format(totG)}</b></div>${D.invest ? `<div><span>Investido</span><b class="num">${nf0.format(totI)}</b></div>` : `<div><span>Sobrou</span><b class="num">${nf0.format(totR - totG)}</b></div>`}</div>
+    <div class="ano-leg"><span><i style="background:rgba(234,88,12,.5)"></i>gasto acima da média</span><span><i style="background:rgba(21,128,61,.4)"></i>abaixo</span><span><span class="nv">NOVO</span> conta nova</span><span>valores em R$</span></div>
+    <div class="ano-box" id="ano-scroll"><table class="ano">${body}</table></div>
+    <p class="hint">Média de cada categoria só com os meses em que ela teve valor; o mês atual fica sem cor. Compras no crédito contam pela data da compra; pagamento de fatura não entra.${D.invest ? ' Investido = o que saiu do banco para investir menos o que voltou.' : ''} Toque num valor para ver os lançamentos.</p>`;
+  // abre mostrando o mês atual
+  const sc = $('#ano-scroll'), cur = sc.querySelector('th.cm');
+  if (cur) sc.scrollLeft = Math.max(0, cur.offsetLeft + cur.offsetWidth - sc.clientWidth + 8);
+}
+function abrirCelula(spec){
+  const [tipo, cat, key] = spec.split('|');
+  const ano = +key.slice(0, 4), D = anoDados(ano);
+  const l = (tipo === 'r' ? D.receb : D.gastos).find(x => x.c === cat); if (!l) return;
+  const i = +key.slice(5, 7) - 1, v = l.v[i];
+  const lista = visibleRecords(allRecords()).filter(r => (tipo === 'r' ? isReceita(r) : isGasto(r)) && catDe(r) === cat && (r.data || '').slice(0, 7) === key)
+    .sort((a, b) => b.data.localeCompare(a.data));
+  const d = l.media ? (v - l.media) / l.media : 0, ruim = tipo === 'r' ? d < 0 : d > 0;
+  $('#ano-sheet').innerHTML = `<div class="grip"></div><div class="as-h"><b>${esc(cat)} · ${monthLabel(key).split(' ')[0]}</b><b class="num">${brl.format(v)}</b></div>
+    <div class="as-sub">média do ano ${brl0.format(l.media)}${Math.abs(d) >= 0.01 ? ` · <b style="color:${ruim ? 'var(--out)' : 'var(--in)'}">${d > 0 ? '+' : ''}${Math.round(d * 100)}%</b>` : ''}</div>
+    <ul class="rows" style="border-top:0;padding:0">${lista.map(r => rowHtml(r, { today: todayISO() })).join('')}</ul>
+    <button type="button" class="btn small" id="ano-fechar" style="width:100%;margin-top:10px">Fechar</button>`;
+  $('#ano-modal').hidden = false;
+}
+const fecharCelula = () => { $('#ano-modal').hidden = true; };
+$('#ano-view').addEventListener('click', e => {
+  const a = e.target.closest('[data-ano]'); if (a) { anoSel = +a.dataset.ano; return renderAno(); }
+  const c = e.target.closest('[data-cel]'); if (c) abrirCelula(c.dataset.cel);
+});
+$('#ano-modal').addEventListener('click', e => {
+  if (e.target.id === 'ano-modal' || e.target.id === 'ano-fechar') return fecharCelula();
+  const row = e.target.closest('.row'); if (row) { fecharCelula(); go('#/editar/' + encodeURIComponent(row.dataset.id)); }
+});
+
 /* ================= CONFIG ================= */
 function renderConfig(){
   $('#c-url').value = cfg.url || '';
@@ -2605,7 +2755,7 @@ function route(){
   const invEditId = h.startsWith('#/editar-inv/') ? decodeURIComponent(h.slice(13)) : null;
   const ativoNome = h.startsWith('#/ativo/') ? decodeURIComponent(h.slice(8)) : null;
   let scr = (h === '#/novo' || editId) ? 'form' : h === '#/config' ? 'config' : monthKey ? 'month' : h === '#/parcelas' ? 'parcelas'
-    : h === '#/investimentos' ? 'inv' : ativoNome !== null ? 'ativo' : (h === '#/novo-inv' || invEditId) ? 'invform' : 'home';
+    : h === '#/investimentos' ? 'inv' : h === '#/ano' ? 'ano' : ativoNome !== null ? 'ativo' : (h === '#/novo-inv' || invEditId) ? 'invform' : 'home';
   if (scr !== 'config' && cfg.url && !session) scr = 'login';
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === 'screen-' + scr));
   document.body.classList.toggle('form-mode', scr === 'form' || scr === 'invform');
@@ -2613,8 +2763,11 @@ function route(){
   $('#nav-home').classList.toggle('active', scr === 'home');
   $('#nav-config').classList.toggle('active', scr === 'config');
   $('#title').textContent = scr === 'form' ? (editId ? 'Editar conta' : 'Nova conta') : scr === 'config' ? 'Ajustes' : scr === 'month' ? monthLabel(monthKey) : scr === 'parcelas' ? 'Parcelas'
-    : scr === 'inv' ? 'Investimentos' : scr === 'ativo' ? ativoNome : scr === 'invform' ? (invEditId ? 'Editar investimento' : 'Novo lançamento') : 'Minhas Contas';
-  $('#btn-back').classList.toggle('hidden', !['month', 'parcelas', 'inv', 'ativo'].includes(scr));
+    : scr === 'ano' ? 'Ano' : scr === 'inv' ? 'Investimentos' : scr === 'ativo' ? ativoNome : scr === 'invform' ? (invEditId ? 'Editar investimento' : 'Novo lançamento') : 'Minhas Contas';
+  $('#btn-back').classList.toggle('hidden', !['month', 'parcelas', 'inv', 'ativo', 'ano'].includes(scr));
+  document.body.classList.toggle('wide', scr === 'ano');
+  if (scr !== 'ano') $('#ano-modal').hidden = true;
+  if (scr === 'ano') renderAno();
   if (scr === 'inv') renderInv();
   if (scr === 'ativo') renderAtivo(ativoNome);
   if (scr === 'invform') {
