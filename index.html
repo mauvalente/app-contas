@@ -358,6 +358,11 @@ body.form-mode .toast{bottom:24px}
 .prev2{background:var(--surface-2);border-radius:12px;padding:10px 14px;font-size:13.5px;line-height:1.55}
 .warnline{color:var(--warn);font-size:13px;margin-top:6px}
 .as-closed{opacity:.6}
+/* data sempre em DD/MM/AAAA: o campo nativo fica transparente e o texto por cima mostra o formato brasileiro */
+.dwrap{position:relative}
+.dwrap input[type=date]{color:transparent}
+.dwrap input[type=date]::-webkit-datetime-edit{color:transparent}
+.dwrap .dshow{position:absolute;left:15px;top:50%;transform:translateY(-50%);pointer-events:none;font-size:16px;color:var(--text)}
 #iform .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #iform .row2.field > div{min-width:0}
 </style>
@@ -427,7 +432,7 @@ body.form-mode .toast{bottom:24px}
 
       <div class="field">
         <label class="lbl" for="f-data">Data</label>
-        <input class="input" type="date" id="f-data" required>
+        <div class="dwrap"><input class="input" type="date" id="f-data" required><span class="dshow num" aria-hidden="true"></span></div>
       </div>
 
       <div class="field">
@@ -558,7 +563,7 @@ body.form-mode .toast{bottom:24px}
         <p class="hint" id="i-op-hint"></p>
       </div>
       <div class="row2 field">
-        <div><label class="lbl" for="i-data">Data</label><input class="input" type="date" id="i-data" required></div>
+        <div><label class="lbl" for="i-data">Data</label><div class="dwrap"><input class="input" type="date" id="i-data" required><span class="dshow num" aria-hidden="true"></span></div></div>
         <div><label class="lbl" for="i-banco">Banco / corretora</label><input class="input" id="i-banco" list="i-bancos" placeholder="Ex.: XP" autocapitalize="words"></div>
       </div>
       <datalist id="i-bancos"></datalist><datalist id="i-tipos"></datalist><datalist id="i-ativos-dl"></datalist>
@@ -2156,7 +2161,7 @@ function onInvClick(e){
 const iEl = id => document.getElementById(id);
 const parseNum = s => { s = String(s || '').trim().replace(/\s|R\$|US\$/g, ''); if (!s) return NaN; if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.'); return Number(s); };
 const fmtIn = n => Number.isFinite(n) && n !== 0 ? n.toLocaleString('pt-BR', { maximumFractionDigits:8, useGrouping:false }) : '';
-let iOp = 'Compra', iEditId = null, iOrig = null, iMexeTouched = false;
+let iOp = 'Compra', iEditId = null, iOrig = null, iMexeTouched = false, iUltAtivo = '';
 
 function setOptions(dl, list){ iEl(dl).innerHTML = [...new Set(list.filter(Boolean))].sort((a, b) => a.localeCompare(b)).map(v => `<option value="${esc(v)}">`).join(''); }
 const simpleMode = () => (iOp === 'Rendimento' && !isCripto(iEl('i-tipo').value)) || iOp === 'Retirada' || (isRF(iEl('i-tipo').value) && (iOp === 'Compra' || iOp === 'Venda'));
@@ -2227,6 +2232,7 @@ function iSetOp(op){
 function iFillAtivo(nome){
   const a = carteira(allInv()).find(x => norm(x.ativo) === norm(nome));
   if (!a) return;
+  iUltAtivo = a.ativo;
   iEl('i-ativo').value = a.ativo; iEl('i-tipo').value = a.tipo || ''; iEl('i-banco').value = a.banco || ''; iEl('i-moeda').value = a.moeda || 'BRL';
   if (!iMexeTouched) iEl('i-mexe').checked = mexePadrao();
   iRecalc();
@@ -2238,7 +2244,7 @@ function iRecentes(){
   iEl('i-recentes').innerHTML = vistos.map(a => `<button type="button" data-rec="${esc(a)}">${esc(a)}</button>`).join('');
 }
 function resetInvForm(){
-  iEditId = null; iOrig = null; iMexeTouched = false;
+  iEditId = null; iOrig = null; iMexeTouched = false; iUltAtivo = '';
   const all = allInv();
   setOptions('i-bancos', all.map(r => r.banco)); setOptions('i-tipos', all.map(r => r.tipo)); setOptions('i-ativos-dl', all.map(r => r.ativo));
   ['i-ativo', 'i-tipo', 'i-banco', 'i-qtd', 'i-preco', 'i-taxas', 'i-valor', 'i-cambio', 'i-obs', 't-sai', 't-sai-q', 't-entra', 't-entra-q', 't-valor', 't-taxa'].forEach(id => iEl(id).value = '');
@@ -2277,7 +2283,7 @@ function openAtivoCombo(){
 function closeAtivoCombo(){ iEl('i-ativo-list').classList.add('hidden'); iEl('i-ativo').setAttribute('aria-expanded', 'false'); }
 iEl('i-ativo').addEventListener('focus', openAtivoCombo);
 iEl('i-ativo').addEventListener('input', () => { openAtivoCombo(); });
-iEl('i-ativo').addEventListener('blur', () => setTimeout(() => { closeAtivoCombo(); const a = carteira(allInv()).find(x => norm(x.ativo) === norm(iEl('i-ativo').value)); if (a && !iEditId && !iEl('i-tipo').value) iFillAtivo(a.ativo); }, 150));
+iEl('i-ativo').addEventListener('blur', () => setTimeout(() => { closeAtivoCombo(); const a = carteira(allInv()).find(x => norm(x.ativo) === norm(iEl('i-ativo').value)); if (a && !iEditId && norm(a.ativo) !== norm(iUltAtivo)) iFillAtivo(a.ativo); }, 150));
 iEl('i-ativo-list').addEventListener('pointerdown', e => e.preventDefault());
 iEl('i-ativo-list').addEventListener('click', e => {
   const li = e.target.closest('li'); if (!li) return;
@@ -2297,8 +2303,8 @@ iEl('i-mexe').addEventListener('change', () => { iMexeTouched = true; iRecalc();
 ['i-qtd', 'i-preco', 'i-taxas', 'i-valor', 'i-cambio', 'i-moeda', 't-sai', 't-sai-q', 't-entra', 't-entra-q', 't-valor', 't-taxa'].forEach(id => iEl(id).addEventListener('input', iRecalc));
 iEl('i-tipo').addEventListener('input', iRecalc);
 iEl('i-banco').addEventListener('change', () => { if (!iMexeTouched) { iEl('i-mexe').checked = mexePadrao(); iRecalc(); } });
-iEl('i-kind').addEventListener('click', e => { if (e.target.closest('[data-kind=conta]')) location.replace('#/novo'); });
-$('#f-kind').addEventListener('click', e => { if (e.target.closest('[data-kind=inv]')) location.replace('#/novo-inv'); });
+iEl('i-kind').addEventListener('click', e => { if (e.target.closest('[data-kind=conta]')) swap('#/novo'); });
+$('#f-kind').addEventListener('click', e => { if (e.target.closest('[data-kind=inv]')) swap('#/novo-inv'); });
 iEl('i-cancel').addEventListener('click', () => back());
 
 iEl('iform').addEventListener('submit', e => {
@@ -2574,9 +2580,23 @@ function applyPrefill(p){
 }
 
 /* ================= navegação ================= */
-let inAppNav = false;
-function go(hash){ inAppNav = true; location.hash = hash; }
-function back(){ if (inAppNav && history.length > 1) { inAppNav = false; history.back(); } else location.replace('#/'); }
+// cada tela aberta pelo app guarda a profundidade no histórico: "voltar" desce um nível por vez
+// (Início → Investimentos → BTC → cadastro → BTC → Investimentos → Início), inclusive com o voltar do Android
+const navDepth = () => (history.state && history.state.d) || 0;
+function go(hash){ history.pushState({ d: navDepth() + 1 }, '', hash); route(); }
+function back(){ if (navDepth() > 0) history.back(); else location.replace('#/'); }
+function swap(hash){ history.replaceState(history.state, '', hash); route(); }  // troca a tela sem criar um nível novo
+
+// data em DD/MM/AAAA, igual ao resto do app (o campo nativo mostra no formato do navegador)
+function syncDate(inp){
+  const sp = inp.parentElement.querySelector('.dshow'); if (!sp) return;
+  const v = inp.value; sp.textContent = /^\d{4}-\d{2}-\d{2}$/.test(v) ? v.split('-').reverse().join('/') : '';
+}
+['#f-data', '#i-data'].forEach(sel => {
+  const inp = $(sel);
+  ['input', 'change'].forEach(ev => inp.addEventListener(ev, () => syncDate(inp)));
+  inp.addEventListener('click', () => { try { inp.showPicker(); } catch {} });  // abre o calendário ao tocar em qualquer parte
+});
 
 function route(){
   const h = location.hash;
@@ -2625,6 +2645,8 @@ function route(){
     }
   }
   if (scr === 'config') renderConfig();
+  if (scr === 'form') syncDate($('#f-data'));
+  if (scr === 'invform') syncDate($('#i-data'));
   renderScriptWarn();
   window.scrollTo(0, 0);
 }
