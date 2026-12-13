@@ -45,7 +45,7 @@ const SESSAO_DIAS = 180;
 
 // Versão do script: o app avisa quando a publicada for mais antiga que a que ele espera.
 // Aumente junto com SCRIPT_MIN no index.html sempre que o script ganhar campos novos.
-const SCRIPT_VERSAO = 7;
+const SCRIPT_VERSAO = 8;
 
 const HEADERS = ['ID', 'Data', 'Descrição', 'Tipo', 'Categoria', 'Valor', 'Criado em', 'Situação', 'Avisos',
                  'Forma', 'Cartão', 'Vencimento da fatura', 'Parcela', 'Grupo da parcela', 'Recorrente'];
@@ -53,7 +53,7 @@ const COL_SITUACAO = 8; // coluna H (H em diante: Situação, Avisos, Forma, Car
 const AVISO_NOMES = { vespera: 'Dia anterior', dia: 'No dia' };
 const INV_HEADERS = ['Data', 'Ativo', 'Banco', 'Tipo', 'Operação', 'Qtd', 'Preço Unit.', 'Taxas', 'Total', 'Moeda',
                      'Total R$', 'Mexe na conta', 'Observação', 'ID'];
-const INV_OPS = ['Compra', 'Venda', 'Rendimento', 'Retirada', 'Taxa', 'Desdobramento'];
+const INV_OPS = ['Compra', 'Venda', 'Rendimento', 'Retirada', 'Taxa', 'Desdobramento', 'Transferência'];
 const FORMAS = { pix: 'Pix', credito: 'Crédito', debito: 'Débito', boleto: 'Boleto', dinheiro: 'Dinheiro', fatura: 'Fatura do cartão' };
 
 /* ---------- Endpoints ---------- */
@@ -333,6 +333,7 @@ function list_(sh) {
 }
 
 /* ---------- Investimentos ---------- */
+// Transferência: mudança de lugar (banco/carteira) do mesmo ativo — uma linha saindo (qtd negativa) e outra entrando, com o custo junto.
 // Colunas: A Data · B Ativo · C Banco · D Tipo · E Operação · F Qtd · G Preço Unit. · H Taxas · I Total (moeda do ativo)
 //          J Moeda · K Total R$ · L Mexe na conta · M Observação · N ID
 function invConf_(user) {

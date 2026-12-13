@@ -358,6 +358,13 @@ body.form-mode .toast{bottom:24px}
 .prev2{background:var(--surface-2);border-radius:12px;padding:10px 14px;font-size:13.5px;line-height:1.55}
 .warnline{color:var(--warn);font-size:13px;margin-top:6px}
 .as-closed{opacity:.6}
+.bchips{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 12px;padding:2px 16px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.bchips::-webkit-scrollbar{display:none}
+.bchip{flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:1px;border:1px solid var(--border);background:var(--surface);border-radius:14px;padding:7px 12px;box-shadow:var(--shadow);text-align:left}
+.bchip b{font-size:13px}
+.bchip span{font-size:12px;color:var(--muted)}
+.bchip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.bchip[aria-pressed=true] span{color:var(--accent-ink);opacity:.85}
 /* data sempre em DD/MM/AAAA: o campo nativo fica transparente e o texto por cima mostra o formato brasileiro */
 .dwrap{position:relative}
 .dwrap input[type=date]{color:transparent}
@@ -595,15 +602,17 @@ table.ano td.tap:active{filter:brightness(.92)}
           <button type="button" data-op="Venda">Venda</button>
           <button type="button" data-op="Rendimento">Rendimento</button>
           <button type="button" data-op="Troca">⇄ Troca</button>
+          <button type="button" data-op="Transf">↔ Transferir</button>
           <button type="button" data-op="Retirada">Retirada</button>
           <button type="button" data-op="Taxa">Taxa</button>
           <button type="button" data-op="Desdobramento" class="hidden">Desdobramento</button>
+          <button type="button" data-op="Transferência" class="hidden">Transferência</button>
         </div>
         <p class="hint" id="i-op-hint"></p>
       </div>
       <div class="row2 field">
         <div><label class="lbl" for="i-data">Data</label><div class="dwrap"><input class="input" type="date" id="i-data" required><span class="dshow num" aria-hidden="true"></span></div></div>
-        <div><label class="lbl" for="i-banco">Banco / corretora</label><input class="input" id="i-banco" list="i-bancos" placeholder="Ex.: XP" autocapitalize="words"></div>
+        <div id="i-banco-wrap"><label class="lbl" for="i-banco">Banco / corretora</label><input class="input" id="i-banco" list="i-bancos" placeholder="Ex.: XP" autocapitalize="words"></div>
       </div>
       <datalist id="i-bancos"></datalist><datalist id="i-tipos"></datalist><datalist id="i-ativos-dl"></datalist>
 
@@ -638,6 +647,17 @@ table.ano td.tap:active{filter:brightness(.92)}
             <span class="t"><b id="i-mexe-t">🏦 Saiu da minha conta</b><span id="i-mexe-s"></span></span>
           </label>
         </div>
+      </div>
+
+      <div id="i-transf" class="hidden">
+        <div class="field"><label class="lbl" for="tf-ativo">Ativo</label><input class="input" id="tf-ativo" list="i-ativos-dl" placeholder="Ex.: BTC" autocapitalize="characters"></div>
+        <div class="swap field"><div><label class="lbl" for="tf-de">De</label><input class="input" id="tf-de" list="i-bancos" placeholder="Ex.: Binance" autocapitalize="words"></div>
+          <div class="arrow" style="padding-bottom:12px">→</div>
+          <div><label class="lbl" for="tf-para">Para</label><input class="input" id="tf-para" list="i-bancos" placeholder="Ex.: Autocustódia" autocapitalize="words"></div></div>
+        <div class="row2 field"><div><label class="lbl" for="tf-q">Quantidade enviada</label><input class="input num" id="tf-q" inputmode="decimal" placeholder="0"></div>
+          <div><label class="lbl" for="tf-taxa">Taxa (no próprio ativo)</label><input class="input num" id="tf-taxa" inputmode="decimal" placeholder="0"></div></div>
+        <p class="warnline hidden" id="tf-disp"></p>
+        <div class="field"><div class="prev2" id="tf-prev"></div></div>
       </div>
 
       <div id="i-troca" class="hidden">
@@ -1057,7 +1077,9 @@ function flush(){
     try {
       let lote;
       // investimentos vão para a outra planilha (só com script v7+)
-      while (session && scriptVersao >= 7 && (lote = myInvQueue().slice(0, 40)).length) {
+      // transferência só existe no script v8+: com script mais antigo ela espera na fila
+      const invEnviavel = () => myInvQueue().filter(q => scriptVersao >= 8 || q.record.op !== 'Transferência');
+      while (session && scriptVersao >= 7 && (lote = invEnviavel().slice(0, 40)).length) {
         await api('batch', { ops: lote.map(q => ({ action: q.op, record: q.record, kind:'inv' })) });
         inv = applyOps(inv || [], lote, false);
         queue = queue.filter(x => !lote.includes(x));
@@ -1985,7 +2007,7 @@ $('#btn-delete-all').addEventListener('click', () => {
 /* ================= INVESTIMENTOS ================= */
 // Uma linha por evento: Compra, Venda (qtd negativa), Rendimento, Retirada (renda fixa), Taxa (reduz qtd), Desdobramento.
 // "Mexe na conta" diz se o dinheiro saiu do banco / voltou para o banco — só esses entram no saldo do mês.
-const INV_OPS_ALL = ['Compra', 'Venda', 'Rendimento', 'Troca', 'Retirada', 'Taxa', 'Desdobramento'];
+const INV_OPS_ALL = ['Compra', 'Venda', 'Rendimento', 'Troca', 'Retirada', 'Taxa', 'Desdobramento', 'Transferência'];
 const isRF = tipo => /renda fixa|previd|tesouro|cdb|lci|lca|caixinha|poupan/i.test(tipo || '');
 const grupoDe = tipo => isRF(tipo) ? 'Renda fixa' : /fii|fiagro/i.test(tipo || '') ? 'FIIs' : /cript|crypto/i.test(tipo || '') ? 'Cripto'
   : /d[oó]lar|exterior|usd|rv\s*-/i.test(tipo || '') ? 'Exterior' : /a[cç][oõ]es/i.test(tipo || '') ? 'Ações' : (tipo || 'Outros');
@@ -2013,14 +2035,15 @@ function brlOf(r, all){
   return (+r.total || 0) * fxEstimado(all || allInv(), r.moeda);
 }
 // posição de cada ativo: quantidade, preço médio (média das compras), investido e rendimentos
+const entraTransf = r => r.op === 'Transferência' && +r.qtd > 0;
 function carteira(all){
-  const m = new Map();
+  const m = new Map(), base = allInv();
   for (const r of all) {
     let a = m.get(r.ativo);
     if (!a) { a = { ativo: r.ativo, tipo: r.tipo, banco: r.banco, moeda: r.moeda || 'BRL', qtd:0, cq:0, ct:0, rend:0, saldo:0, ult:null, n:0 }; m.set(r.ativo, a); }
-    const v = brlOf(r, all);
+    const v = brlOf(r, base);
     if (r.op !== 'Rendimento' || rendEmUnidades(r)) a.qtd += +r.qtd || 0;
-    if (r.op === 'Compra' || r.op === 'Desdobramento' || rendEmUnidades(r)) { a.cq += +r.qtd || 0; a.ct += v; }
+    if (r.op === 'Compra' || r.op === 'Desdobramento' || rendEmUnidades(r) || entraTransf(r)) { a.cq += +r.qtd || 0; a.ct += v; }
     if (r.op === 'Rendimento') a.rend += v;
     a.saldo += v; a.n++;
     if (!a.ult || r.data >= a.ult.data) { a.ult = r; a.tipo = r.tipo || a.tipo; a.banco = r.banco || a.banco; a.moeda = r.moeda || a.moeda; }
@@ -2029,7 +2052,7 @@ function carteira(all){
     a.rf = isRF(a.tipo); a.pm = a.cq ? a.ct / a.cq : 0;
     a.pmMoeda = a.moeda !== 'BRL' ? (() => { const c = all.filter(r => r.ativo === a.ativo && r.op === 'Compra'); const q = c.reduce((t, r) => t + (+r.qtd || 0), 0); return q ? c.reduce((t, r) => t + (+r.total || 0), 0) / q : 0; })() : a.pm;
     a.valor = a.rf ? a.saldo : a.qtd * a.pm;
-    a.aberto = a.rf ? a.saldo > 0.005 : Math.abs(a.qtd) > 1e-9;
+    a.aberto = a.rf ? a.saldo > 0.005 : Math.abs(a.qtd) > 1e-9 && (a.pm === 0 || Math.abs(a.valor) >= 0.005);   // poeira (ex.: 0,0000003 USDC) conta como encerrado
     a.grupo = grupoDe(a.tipo);
     return a;
   });
@@ -2070,7 +2093,16 @@ function invHomeHtml(today){
 }
 
 // ---- tela Investimentos
-let invTab = 'ativos', invProvMes = null, invMovN = 60;
+let invTab = 'ativos', invProvMes = null, invMovN = 60, invBanco = '';   // invBanco '' = todos os lugares
+const brlK = v => Math.abs(v) >= 10000 ? 'R$ ' + (v / 1000).toLocaleString('pt-BR', { maximumFractionDigits:1 }) + ' mil' : brl0.format(v);
+function bancosHtml(todos){
+  const bancos = [...new Set(todos.map(r => r.banco).filter(Boolean))].map(b => ({ b, v: alocacao(carteira(todos.filter(r => r.banco === b))).total }))
+    .filter(x => x.v > 0.005 || x.b === invBanco).sort((a, b) => b.v - a.v);
+  if (bancos.length < 2) return '';
+  const tot = alocacao(carteira(todos)).total;
+  const chip = (b, nome, v) => `<button type="button" class="bchip" data-ibanco="${esc(b)}" aria-pressed="${invBanco === b}"><b>${esc(nome)}</b><span class="num">${brlK(v)}</span></button>`;
+  return `<div class="bchips" role="group" aria-label="Onde está">${chip('', 'Todos', tot)}${bancos.map(x => chip(x.b, x.b, x.v)).join('')}</div>`;
+}
 function siglaDe(a){ const t = a.replace(/[^A-Za-z0-9]/g, ''); return (/^[A-Z]{4}\d/.test(t) ? t.slice(0, 2) : t.slice(0, 3)).toUpperCase() || '•'; }
 function ativoRowHtml(a, total){
   const det = a.rf ? `${esc(a.banco || '')}${a.rend ? ` · rend. ${brl.format(a.rend)}` : ''}`
@@ -2083,19 +2115,20 @@ function ativoRowHtml(a, total){
 function movDetalhe(r){
   const q = Math.abs(+r.qtd || 0);
   if (r.op === 'Taxa' || r.op === 'Desdobramento') return `${r.op} · ${nfQ.format(q)}`;
+  if (r.op === 'Transferência') return `${+r.qtd < 0 ? 'Saiu' : 'Chegou'} · ${nfQ.format(q)}`;
   if (r.op === 'Rendimento') return q && q !== 1 ? `Rendimento · ${nfQ.format(q)} × ${moneyU(r.preco, r.moeda)}` : 'Rendimento';
   if (isRF(r.tipo) || r.op === 'Retirada') return r.op === 'Compra' ? 'Aplicação' : r.op === 'Venda' ? 'Resgate' : r.op;
   return `${r.op} · ${nfQ.format(q)} × ${moneyU(r.preco, r.moeda)}`;
 }
 function movHtml(r, { comAtivo } = {}){
-  const ic = { Compra:['＋','ic-c'], Venda:['↩','ic-v'], Retirada:['↩','ic-v'], Rendimento:['$','ic-r'], Taxa:['%','ic-t'], Desdobramento:['÷','ic-t'] }[r.op] || ['•','ic-t'];
+  const ic = { Compra:['＋','ic-c'], Venda:['↩','ic-v'], Retirada:['↩','ic-v'], Rendimento:['$','ic-r'], Taxa:['%','ic-t'], Desdobramento:['÷','ic-t'], 'Transferência':['⇆','ic-t'] }[r.op] || ['•','ic-t'];
   const tot = +r.total || 0;
   const val = r.op === 'Rendimento' ? `<span class="pos">+${money(Math.abs(tot), r.moeda)}</span>`
-    : r.op === 'Taxa' || r.op === 'Desdobramento' ? `<span class="muted">${nfQ.format(+r.qtd || 0)}</span>`
+    : r.op === 'Taxa' || r.op === 'Desdobramento' || r.op === 'Transferência' ? `<span class="muted">${nfQ.format(+r.qtd || 0)}</span>`
     : tot < 0 ? `<span style="color:var(--warn)">${money(-tot, r.moeda)}</span>` : money(tot, r.moeda);
   const mexe = r.mexe ? (tot < 0 || r.op === 'Rendimento' ? ' · voltou p/ conta' : ' · saiu da conta') : '';
   const titulo = comAtivo ? esc(r.ativo) : movDetalhe(r);
-  const sub = (comAtivo ? movDetalhe(r) + ' · ' : '') + fmtDMY(r.data) + mexe + (r._pending ? ' · ● aguardando envio' : '');
+  const sub = (comAtivo ? movDetalhe(r) + ' · ' : '') + fmtDMY(r.data) + (r.banco ? ' · ' + esc(r.banco) : '') + mexe + (r._pending ? ' · ● aguardando envio' : '');
   return `<button type="button" class="mv" data-inv="${esc(r.id)}"><span class="ic ${ic[1]}">${ic[0]}</span>
     <span class="d"><b>${titulo}</b><span>${sub}</span></span><span class="r num">${val}${r.moeda && r.moeda !== 'BRL' && r.op !== 'Taxa' && r.op !== 'Desdobramento' && Number.isFinite(r.totalBrl) ? `<small>${brl.format(Math.abs(r.totalBrl))}</small>` : ''}</span></button>`;
 }
@@ -2104,8 +2137,10 @@ const fmtDMY = iso => { const [y, m, d] = iso.split('-'); return `${d}/${m}/${y}
 function renderInv(){
   const el = $('#inv-view');
   if (inv === null) { el.innerHTML = `<div class="empty">Investimentos não estão ligados para a sua conta.<br>No script da planilha, preencha <b>INVESTIMENTOS</b> e publique uma nova versão.</div>`; return; }
-  const all = allInv(), ativos = carteira(all), al = alocacao(ativos), today = todayISO();
-  let html = `<section class="cards-box inv-sum"><div class="lbl3">Total investido</div><div class="big num">${brl.format(al.total)}</div>${barHtml(al)}
+  const todos = allInv();
+  if (invBanco && !todos.some(r => r.banco === invBanco)) invBanco = '';
+  const all = invBanco ? todos.filter(r => r.banco === invBanco) : todos, ativos = carteira(all), al = alocacao(ativos), today = todayISO();
+  let html = bancosHtml(todos) + `<section class="cards-box inv-sum"><div class="lbl3">Total investido${invBanco ? ' · <b>' + esc(invBanco) + '</b>' : ''}</div><div class="big num">${brl.format(al.total)}</div>${barHtml(al)}
     <div class="ileg">${al.grupos.map(([g, v]) => `<span><i style="background:${corDe(g)}"></i>${esc(g)} ${al.total ? pct(v / al.total) : ''}</span>`).join('')}</div></section>
     <div class="tabs" role="tablist">${[['ativos', 'Ativos'], ['prov', 'Proventos'], ['mov', 'Movimentos']].map(([id, nome]) =>
       `<button type="button" role="tab" data-itab="${id}" aria-selected="${invTab === id}">${nome}</button>`).join('')}</div>`;
@@ -2187,6 +2222,8 @@ function onInvClick(e){
   }
   const t = e.target.closest('[data-itab]');
   if (t) { invTab = t.dataset.itab; invMovN = 60; return renderInv(); }
+  const bc = e.target.closest('[data-ibanco]');
+  if (bc) { invBanco = bc.dataset.ibanco; invMovN = 60; invProvMes = null; const x = $('.bchips') && $('.bchips').scrollLeft; renderInv(); if ($('.bchips')) $('.bchips').scrollLeft = x || 0; return; }
   const pm = e.target.closest('[data-pmes]');
   if (pm) { invProvMes = pm.dataset.pmes; return renderInv(); }
   const mais = e.target.closest('[data-mais]');
@@ -2215,8 +2252,26 @@ function mexePadrao(){
   if (r) return !!r.mexe;
   return iOp === 'Compra' || iOp === 'Venda' || iOp === 'Retirada';
 }
+// custo médio do ativo num lugar (cai para o da carteira toda se o lugar não tiver histórico)
+function pmEm(ativo, banco){
+  const all = allInv();
+  const a = carteira(all.filter(r => norm(r.banco) === norm(banco))).find(x => norm(x.ativo) === norm(ativo)) || carteira(all).find(x => norm(x.ativo) === norm(ativo));
+  return a ? { pm: a.pm, qtd: a.qtd, ativo: a.ativo, tipo: a.tipo } : { pm: 0, qtd: 0, ativo, tipo: '' };
+}
 function iRecalc(){
   const moeda = (iEl('i-moeda').value.trim() || 'BRL').toUpperCase();
+  if (iOp === 'Transf') {
+    const at = iEl('tf-ativo').value.trim(), de = iEl('tf-de').value.trim(), para = iEl('tf-para').value.trim();
+    const q = parseNum(iEl('tf-q').value), tx = parseNum(iEl('tf-taxa').value) || 0;
+    const o = at && de ? pmEm(at, de) : null, chega = q > 0 ? q - tx : 0;
+    iEl('tf-prev').innerHTML = `<b>Vai gravar 2 linhas</b><br><span style="color:var(--warn)">Sai</span> de ${esc(de || '?')} · ${esc(at || '?')} −${q > 0 ? nfQ.format(q) : '?'}<br>
+      <span class="pos">Chega</span> em ${esc(para || '?')} · ${chega > 0 ? nfQ.format(chega) : '?'}${tx ? ` (taxa ${nfQ.format(tx)})` : ''}<br>
+      <span class="muted" style="font-size:12.5px">Custo levado junto: ${o && q > 0 ? brl.format(q * o.pm) : '—'} · não mexe no saldo do mês.</span>`;
+    const w = iEl('tf-disp'), falta = o && q > 0 && o.qtd < q - 1e-9;
+    w.classList.toggle('hidden', !falta);
+    w.textContent = falta ? `⚠ Saldo de ${o.ativo} em ${de} pelos lançamentos: ${nfQ.format(o.qtd || 0)}` : '';
+    return;
+  }
   if (iOp === 'Troca') {
     const sai = iEl('t-sai').value.trim(), entra = iEl('t-entra').value.trim(), qs = parseNum(iEl('t-sai-q').value), qe = parseNum(iEl('t-entra-q').value);
     const v = parseNum(iEl('t-valor').value), tx = parseNum(iEl('t-taxa').value) || 0;
@@ -2241,7 +2296,7 @@ function iRecalc(){
   const t = invCalc();
   iEl('i-total-lbl').textContent = iOp === 'Venda' || iOp === 'Retirada' ? 'Total recebido' : 'Total';
   iEl('i-total').textContent = soQtd ? '—' : money(Math.abs(t.total), moeda) + (moeda !== 'BRL' && t.cambio > 0 ? ` · ${brl.format(Math.abs(t.total) * t.cambio)}` : '');
-  iEl('i-mexe-wrap').classList.toggle('hidden', soQtd);
+  iEl('i-mexe-wrap').classList.toggle('hidden', soQtd || iOp === 'Transferência');
   const volta = iOp === 'Venda' || iOp === 'Retirada' || iOp === 'Rendimento';
   iEl('i-mexe-t').textContent = volta ? '🏦 Voltou para a minha conta' : '🏦 Saiu da minha conta';
   iEl('i-mexe-s').textContent = volta ? (iEl('i-mexe').checked ? 'Entra no saldo do mês' : 'Ficou na corretora / reinvestido') : (iEl('i-mexe').checked ? 'Sai do saldo do mês' : 'Pago com saldo da corretora');
@@ -2258,16 +2313,19 @@ function invCalc(){
     // editando um rendimento "cotas × valor" sem mudar o valor: mantém o detalhe
     if (iOrig && Math.abs(Math.abs(+iOrig.total) - v) < 0.005 && iOrig.op === iOp) { qtd = +iOrig.qtd; preco = +iOrig.preco; taxas = +iOrig.taxas || 0; }
     else { qtd = neg ? -1 : 1; preco = v; }
-  } else { qtd = iOp === 'Venda' ? -q : q; preco = p; taxas = tx; }
+  } else { qtd = iOp === 'Venda' || (iOp === 'Transferência' && iOrig && +iOrig.qtd < 0) ? -q : q; preco = p; taxas = tx; }
   const total = Math.round((qtd * preco + taxas) * 100) / 100;
   return { qtd, preco, taxas, total, cambio, q, v };
 }
 function iSetOp(op){
   iOp = op;
   iEl('i-op').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.op === op));
-  iEl('i-normal').classList.toggle('hidden', op === 'Troca');
+  iEl('i-normal').classList.toggle('hidden', op === 'Troca' || op === 'Transf');
   iEl('i-troca').classList.toggle('hidden', op !== 'Troca');
-  iEl('i-op-hint').textContent = { Troca:'Ex.: USDT → BTC. Grava a venda de um e a compra do outro.', Taxa:'Reduz a quantidade sem ser venda (ex.: taxa de transferência de cripto).',
+  iEl('i-transf').classList.toggle('hidden', op !== 'Transf');
+  iEl('i-banco-wrap').style.visibility = op === 'Transf' ? 'hidden' : '';
+  iEl('i-op-hint').textContent = { Troca:'Ex.: USDT → BTC. Grava a venda de um e a compra do outro.',
+    Transf:'Mudou de lugar (ex.: Binance → Autocustódia). Não é compra nem venda: o custo vai junto.', Transferência:'Uma das pontas de uma transferência entre lugares.', Taxa:'Reduz a quantidade sem ser venda (ex.: taxa de transferência de cripto).',
     Retirada:'Resgate de renda fixa / caixinha.', Rendimento:'Provento de FII/ação, rendimento de renda fixa ou de cripto (em cripto, informe a quantidade recebida e o preço).' }[op] || '';
   if (!iMexeTouched) iEl('i-mexe').checked = mexePadrao();
   iRecalc();
@@ -2294,7 +2352,10 @@ function resetInvForm(){
   iEl('i-moeda').value = 'BRL'; iEl('i-data').value = todayISO();
   iEl('i-kind').classList.toggle('hidden', false);
   iEl('i-op').querySelector('[data-op=Troca]').classList.remove('hidden');
+  iEl('i-op').querySelector('[data-op=Transf]').classList.remove('hidden');
   iEl('i-op').querySelector('[data-op=Desdobramento]').classList.add('hidden');
+  iEl('i-op').querySelector('[data-op=Transferência]').classList.add('hidden');
+  ['tf-ativo', 'tf-de', 'tf-para', 'tf-q', 'tf-taxa'].forEach(id => iEl(id).value = '');
   iEl('i-delete').classList.add('hidden'); iDisarm();
   closeAtivoCombo(); iRecentes();
   iSetOp('Compra');
@@ -2303,7 +2364,9 @@ function fillInvForm(r){
   iEditId = r.id; iOrig = r; iMexeTouched = true;
   iEl('i-kind').classList.add('hidden'); iEl('i-rec-wrap').classList.add('hidden');
   iEl('i-op').querySelector('[data-op=Troca]').classList.add('hidden');
+  iEl('i-op').querySelector('[data-op=Transf]').classList.add('hidden');
   iEl('i-op').querySelector('[data-op=Desdobramento]').classList.toggle('hidden', r.op !== 'Desdobramento');
+  iEl('i-op').querySelector('[data-op=Transferência]').classList.toggle('hidden', r.op !== 'Transferência');
   iEl('i-data').value = r.data; iEl('i-ativo').value = r.ativo; iEl('i-tipo').value = r.tipo || ''; iEl('i-banco').value = r.banco || '';
   iEl('i-moeda').value = r.moeda || 'BRL'; iEl('i-obs').value = r.obs || ''; iEl('i-mexe').checked = !!r.mexe;
   iEl('i-qtd').value = fmtIn(Math.abs(+r.qtd)); iEl('i-preco').value = fmtIn(+r.preco); iEl('i-taxas').value = fmtIn(+r.taxas);
@@ -2343,7 +2406,7 @@ iEl('i-ativo').addEventListener('keydown', e => {
 iEl('i-op').addEventListener('click', e => { const b = e.target.closest('[data-op]'); if (b) iSetOp(b.dataset.op); });
 iEl('i-recentes').addEventListener('click', e => { const b = e.target.closest('[data-rec]'); if (!b) return; iFillAtivo(b.dataset.rec); (simpleMode() ? iEl('i-valor') : iEl('i-qtd')).focus(); });
 iEl('i-mexe').addEventListener('change', () => { iMexeTouched = true; iRecalc(); });
-['i-qtd', 'i-preco', 'i-taxas', 'i-valor', 'i-cambio', 'i-moeda', 't-sai', 't-sai-q', 't-entra', 't-entra-q', 't-valor', 't-taxa'].forEach(id => iEl(id).addEventListener('input', iRecalc));
+['tf-ativo', 'tf-de', 'tf-para', 'tf-q', 'tf-taxa', 'i-qtd', 'i-preco', 'i-taxas', 'i-valor', 'i-cambio', 'i-moeda', 't-sai', 't-sai-q', 't-entra', 't-entra-q', 't-valor', 't-taxa'].forEach(id => iEl(id).addEventListener('input', iRecalc));
 iEl('i-tipo').addEventListener('input', iRecalc);
 iEl('i-banco').addEventListener('change', () => { if (!iMexeTouched) { iEl('i-mexe').checked = mexePadrao(); iRecalc(); } });
 iEl('i-kind').addEventListener('click', e => { if (e.target.closest('[data-kind=conta]')) swap('#/novo'); });
@@ -2356,6 +2419,22 @@ iEl('iform').addEventListener('submit', e => {
   if (!data) return toast('Informe a data');
   const all = allInv(), cart = carteira(all);
   const grafia = nome => (cart.find(a => norm(a.ativo) === norm(nome)) || {}).ativo || nome;   // reaproveita "MXRF11" se digitou "mxrf11"
+  const grafiaBanco = nome => all.map(r => r.banco).find(b => b && norm(b) === norm(nome)) || nome;
+  if (iOp === 'Transf') {
+    const at = grafia(iEl('tf-ativo').value.trim()), de = grafiaBanco(iEl('tf-de').value.trim()), para = grafiaBanco(iEl('tf-para').value.trim());
+    const q = parseNum(iEl('tf-q').value), tx = parseNum(iEl('tf-taxa').value) || 0;
+    if (!at) return toast('Informe o ativo');
+    if (!de || !para) return toast('Informe de onde sai e para onde vai');
+    if (norm(de) === norm(para)) return toast('Origem e destino são o mesmo lugar');
+    if (!(q > 0)) return toast('Informe a quantidade enviada');
+    if (tx < 0 || tx >= q) return toast('A taxa precisa ser menor que a quantidade');
+    const o = pmEm(at, de), custo = Math.round(q * o.pm * 100) / 100, tipo = o.tipo || 'Crypto';
+    const base = { data, ativo: at, tipo, op:'Transferência', taxas:0, moeda:'BRL', mexe:false };
+    enqueue('add', { ...base, id: uid(), banco: de, qtd: -q, preco: o.pm, total: -custo, totalBrl: -custo, obs: `Transferência ${de} → ${para}${obs ? ' · ' + obs : ''}` }, 'inv');
+    enqueue('add', { ...base, id: uid(), banco: para, qtd: q - tx, preco: custo / (q - tx), total: custo, totalBrl: custo, obs: `Transferência ${de} → ${para}${tx ? ` (taxa ${nfQ.format(tx)} ${at})` : ''}${obs ? ' · ' + obs : ''}` }, 'inv');
+    render(); back();
+    return sendNow(scriptVersao >= 8 ? 'Transferência salva ✓' : 'Transferência salva no aparelho — atualize o script da planilha (v8) para enviar');
+  }
   if (iOp === 'Troca') {
     const sai = grafia(iEl('t-sai').value.trim()), entra = grafia(iEl('t-entra').value.trim());
     const qs = parseNum(iEl('t-sai-q').value), qe = parseNum(iEl('t-entra-q').value), v = parseNum(iEl('t-valor').value), tx = parseNum(iEl('t-taxa').value) || 0;
