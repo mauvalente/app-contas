@@ -88,7 +88,7 @@ Anote o endereço, sem barra no final. Ele é usado no passo 2.
 - Na planilha, negrito fica como `*texto*` e itálico como `_texto_`.
 - Na planilha, a coluna **H (Situação)** mostra Pago, A pagar, Recebido ou A receber. Registros antigos sem situação contam como pagos.
 - Colunas **J (Forma)**, **K (Cartão)** e **L (Vencimento da fatura)**. Ao levar os dados para a planilha de gastos: some as categorias **sem** as linhas "Fatura do cartão", para não contar o mesmo gasto duas vezes. A coluna L diz em qual boleto cada compra no crédito será paga.
-- Ao atualizar os arquivos do app, aumente o número em `CACHE = 'contas-v16'` no `sw.js` para os celulares baixarem a versão nova.
+- Ao atualizar os arquivos do app, aumente o número em `CACHE = 'contas-v17'` no `sw.js` para os celulares baixarem a versão nova.
 
 ## Compras parceladas
 
@@ -118,7 +118,7 @@ No app:
 - **Tela inicial**: quadro **Investimentos** abaixo dos Cartões (total investido, alocação, investido e proventos do mês). O mês atual mostra **Investido no mês**.
 - **Balões de banco** no topo da tela Investimentos (Todos, Mercado Pago, XP, Autocustódia...): mostram quanto há em cada lugar; tocar filtra ativos, proventos e movimentos daquele banco.
 - **Investimentos**: abas **Ativos** (quantidade, preço médio, investido e % da carteira, por tipo), **Proventos** (por mês) e **Movimentos**. Tocar num ativo abre o histórico dele; tocar num movimento abre para editar ou excluir.
-- **Cadastro**: no **+**, escolha **Investimento**. Operações: Compra, Venda, Rendimento, Troca, Transferir, Retirada (renda fixa) e Taxa (só cripto: desconta quantidade, ex.: taxa de rede). No Rendimento de ações/FII/renda fixa há o campo **Imposto retido** (ex.: 30% nos EUA): fica na coluna Taxas como valor negativo e o provento entra líquido. Se uma Venda, Taxa ou Transferência for deixar a quantidade negativa, o app avisa e pede um segundo toque em Salvar. Para renda fixa e rendimentos basta o valor. Em dólar, informe o câmbio ou deixe em branco para a planilha calcular o "Total R$" pelo câmbio do dia.
+- **Cadastro**: no **+**, escolha **Investimento**. Operações: Compra, Venda, Rendimento, Troca, Transferir, Retirada (renda fixa) e Taxa (só cripto: desconta quantidade, ex.: taxa de rede). Na aplicação em renda fixa/previdência há o campo **Taxa cobrada** (ex.: carregamento): sai da conta junto (o saldo do mês desconta o total), mas não conta no saldo investido; a tela do ativo mostra "Taxas pagas". No Rendimento de ações/FII/renda fixa há o campo **Imposto retido** (ex.: 30% nos EUA): fica na coluna Taxas como valor negativo e o provento entra líquido. Se uma Venda, Taxa ou Transferência for deixar a quantidade negativa, o app avisa e pede um segundo toque em Salvar. Para renda fixa e rendimentos basta o valor. Em dólar, informe o câmbio ou deixe em branco para a planilha calcular o "Total R$" pelo câmbio do dia.
 - **Troca** (ex.: USDT → BTC): uma tela só; o app grava a venda de um e a compra do outro.
 - **Transferir** (ex.: Binance → Autocustódia): mudou de lugar, não é compra nem venda. O app grava duas linhas com operação **Transferência**: a saída (quantidade negativa) no banco de origem e a chegada no destino, com o custo pelo preço médio da origem. A taxa da rede (em unidades do ativo) reduz o que chega, sem mudar o custo. Não mexe no saldo do mês. Precisa do script **v8**.
 - **Mexe na conta**: marque quando o dinheiro saiu do banco (ou voltou para ele). Só esses entram no saldo do mês. Compra paga com saldo da corretora e proventos que ficam lá não mexem no saldo.
