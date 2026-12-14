@@ -636,6 +636,11 @@ table.ano td.tap:active{filter:brightness(.92)}
           <label class="lbl" for="i-valor" id="lbl-i-valor">Valor</label>
           <input class="input valor num" id="i-valor" inputmode="decimal" placeholder="0,00">
         </div>
+        <div class="field hidden" id="i-ir-wrap">
+          <label class="lbl" for="i-ir">Imposto retido <span class="opt">(opcional)</span></label>
+          <input class="input num" id="i-ir" inputmode="decimal" placeholder="0,00">
+          <p class="hint">Ex.: imposto retido nos EUA sobre o dividendo. O provento entra líquido.</p>
+        </div>
         <div class="field hidden" id="i-cambio-wrap">
           <label class="lbl" for="i-cambio" id="lbl-i-cambio">Câmbio (R$ por 1 US$) <span class="opt">(opcional)</span></label>
           <input class="input num" id="i-cambio" inputmode="decimal" placeholder="automático pela planilha">
@@ -2116,7 +2121,8 @@ function movDetalhe(r){
   const q = Math.abs(+r.qtd || 0);
   if (r.op === 'Taxa' || r.op === 'Desdobramento') return `${r.op} · ${nfQ.format(q)}`;
   if (r.op === 'Transferência') return `${+r.qtd < 0 ? 'Saiu' : 'Chegou'} · ${nfQ.format(q)}`;
-  if (r.op === 'Rendimento') return q && q !== 1 ? `Rendimento · ${nfQ.format(q)} × ${moneyU(r.preco, r.moeda)}` : 'Rendimento';
+  if (r.op === 'Rendimento') { const ir = +r.taxas < 0 && !isCripto(r.tipo) ? ` · IR ${money(-r.taxas, r.moeda || 'BRL')}` : '';
+    return (q && q !== 1 ? `Rendimento · ${nfQ.format(q)} × ${moneyU(r.preco, r.moeda)}` : 'Rendimento') + ir; }
   if (isRF(r.tipo) || r.op === 'Retirada') return r.op === 'Compra' ? 'Aplicação' : r.op === 'Venda' ? 'Resgate' : r.op;
   return `${r.op} · ${nfQ.format(q)} × ${moneyU(r.preco, r.moeda)}`;
 }
@@ -2241,7 +2247,14 @@ function onInvClick(e){
 const iEl = id => document.getElementById(id);
 const parseNum = s => { s = String(s || '').trim().replace(/\s|R\$|US\$/g, ''); if (!s) return NaN; if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.'); return Number(s); };
 const fmtIn = n => Number.isFinite(n) && n !== 0 ? n.toLocaleString('pt-BR', { maximumFractionDigits:8, useGrouping:false }) : '';
-let iOp = 'Compra', iEditId = null, iOrig = null, iMexeTouched = false, iUltAtivo = '';
+let iOp = 'Compra', iEditId = null, iOrig = null, iMexeTouched = false, iUltAtivo = '', iNegAt = 0;
+// avisa antes de deixar a quantidade negativa: o segundo toque em Salvar (em até 6 s) confirma
+function confirmaNeg(nome, disp){
+  if (Date.now() - iNegAt < 6000) { iNegAt = 0; return true; }
+  iNegAt = Date.now();
+  toast(`⚠ ${nome} vai ficar negativo (saldo ${nfQ.format(disp)}). Toque em Salvar de novo para confirmar.`);
+  return false;
+}
 
 function setOptions(dl, list){ iEl(dl).innerHTML = [...new Set(list.filter(Boolean))].sort((a, b) => a.localeCompare(b)).map(v => `<option value="${esc(v)}">`).join(''); }
 const simpleMode = () => (iOp === 'Rendimento' && !isCripto(iEl('i-tipo').value)) || iOp === 'Retirada' || (isRF(iEl('i-tipo').value) && (iOp === 'Compra' || iOp === 'Venda'));
@@ -2283,6 +2296,9 @@ function iRecalc(){
     w.textContent = sai ? `⚠ Saldo de ${sai} pelos lançamentos: ${nfQ.format(disp || 0)}` : '';
     return;
   }
+  const taxaOk = isCripto(iEl('i-tipo').value) || (iOrig && iOrig.op === 'Taxa');
+  iEl('i-op').querySelector('[data-op=Taxa]').classList.toggle('hidden', !taxaOk);
+  if (!taxaOk && iOp === 'Taxa') return iSetOp('Compra');
   const simples = simpleMode();
   iEl('i-qp').classList.toggle('hidden', simples);
   iEl('i-valor-wrap').classList.toggle('hidden', !simples);
@@ -2290,7 +2306,9 @@ function iRecalc(){
   iEl('i-preco-wrap').classList.toggle('hidden', soQtd); iEl('i-taxas-wrap').classList.toggle('hidden', soQtd);
   iEl('i-qp').style.gridTemplateColumns = soQtd ? '1fr' : '';
   iEl('lbl-i-qtd').textContent = iOp === 'Taxa' ? 'Quantidade descontada' : iOp === 'Desdobramento' ? 'Cotas recebidas' : iOp === 'Rendimento' ? 'Qtd recebida' : 'Qtd';
-  iEl('lbl-i-valor').textContent = iOp === 'Rendimento' ? 'Valor recebido' : iOp === 'Retirada' || iOp === 'Venda' ? 'Valor resgatado' : 'Valor aplicado';
+  const comIR = simples && iOp === 'Rendimento';
+  iEl('i-ir-wrap').classList.toggle('hidden', !comIR);
+  iEl('lbl-i-valor').textContent = comIR ? 'Valor recebido (bruto)' : iOp === 'Retirada' || iOp === 'Venda' ? 'Valor resgatado' : 'Valor aplicado';
   iEl('i-cambio-wrap').classList.toggle('hidden', moeda === 'BRL' || soQtd);
   iEl('lbl-i-cambio').firstChild.textContent = `Câmbio (R$ por 1 ${moeda}) `;
   const t = invCalc();
@@ -2308,6 +2326,12 @@ function invCalc(){
   let qtd, preco, taxas = 0;
   if (iOp === 'Taxa') { qtd = -q; preco = 0; }
   else if (iOp === 'Desdobramento') { qtd = q; preco = 0; }
+  else if (simpleMode() && iOp === 'Rendimento') {
+    // imposto retido vai na coluna Taxas (negativo): total = bruto − imposto
+    if (iOrig && iOrig.op === iOp && Math.abs(Math.abs(+iOrig.qtd * +iOrig.preco) - v) < 0.005) { qtd = +iOrig.qtd; preco = +iOrig.preco; }
+    else { qtd = 1; preco = v; }
+    taxas = -Math.abs(parseNum(iEl('i-ir').value) || 0);
+  }
   else if (simpleMode()) {
     const neg = iOp === 'Retirada' || iOp === 'Venda';
     // editando um rendimento "cotas × valor" sem mudar o valor: mantém o detalhe
@@ -2348,7 +2372,7 @@ function resetInvForm(){
   iEditId = null; iOrig = null; iMexeTouched = false; iUltAtivo = '';
   const all = allInv();
   setOptions('i-bancos', all.map(r => r.banco)); setOptions('i-tipos', all.map(r => r.tipo)); setOptions('i-ativos-dl', all.map(r => r.ativo));
-  ['i-ativo', 'i-tipo', 'i-banco', 'i-qtd', 'i-preco', 'i-taxas', 'i-valor', 'i-cambio', 'i-obs', 't-sai', 't-sai-q', 't-entra', 't-entra-q', 't-valor', 't-taxa'].forEach(id => iEl(id).value = '');
+  ['i-ativo', 'i-tipo', 'i-banco', 'i-qtd', 'i-preco', 'i-taxas', 'i-valor', 'i-ir', 'i-cambio', 'i-obs', 't-sai', 't-sai-q', 't-entra', 't-entra-q', 't-valor', 't-taxa'].forEach(id => iEl(id).value = '');
   iEl('i-moeda').value = 'BRL'; iEl('i-data').value = todayISO();
   iEl('i-kind').classList.toggle('hidden', false);
   iEl('i-op').querySelector('[data-op=Troca]').classList.remove('hidden');
@@ -2370,7 +2394,8 @@ function fillInvForm(r){
   iEl('i-data').value = r.data; iEl('i-ativo').value = r.ativo; iEl('i-tipo').value = r.tipo || ''; iEl('i-banco').value = r.banco || '';
   iEl('i-moeda').value = r.moeda || 'BRL'; iEl('i-obs').value = r.obs || ''; iEl('i-mexe').checked = !!r.mexe;
   iEl('i-qtd').value = fmtIn(Math.abs(+r.qtd)); iEl('i-preco').value = fmtIn(+r.preco); iEl('i-taxas').value = fmtIn(+r.taxas);
-  iEl('i-valor').value = fmtIn(Math.abs(+r.total));
+  iEl('i-valor').value = fmtIn(Math.abs(+r.total)); iEl('i-ir').value = '';
+  if (r.op === 'Rendimento' && !isCripto(r.tipo) && +r.taxas < 0) { iEl('i-valor').value = fmtIn(Math.abs(+r.qtd * +r.preco)); iEl('i-ir').value = fmtIn(-r.taxas); }
   iEl('i-cambio').value = r.moeda !== 'BRL' && Number.isFinite(r.totalBrl) && r.total ? fmtIn(Math.round(Math.abs(r.totalBrl / r.total) * 10000) / 10000) : '';
   iEl('i-delete').classList.remove('hidden');
   iSetOp(INV_OPS_ALL.includes(r.op) ? r.op : 'Compra');
@@ -2406,7 +2431,7 @@ iEl('i-ativo').addEventListener('keydown', e => {
 iEl('i-op').addEventListener('click', e => { const b = e.target.closest('[data-op]'); if (b) iSetOp(b.dataset.op); });
 iEl('i-recentes').addEventListener('click', e => { const b = e.target.closest('[data-rec]'); if (!b) return; iFillAtivo(b.dataset.rec); (simpleMode() ? iEl('i-valor') : iEl('i-qtd')).focus(); });
 iEl('i-mexe').addEventListener('change', () => { iMexeTouched = true; iRecalc(); });
-['tf-ativo', 'tf-de', 'tf-para', 'tf-q', 'tf-taxa', 'i-qtd', 'i-preco', 'i-taxas', 'i-valor', 'i-cambio', 'i-moeda', 't-sai', 't-sai-q', 't-entra', 't-entra-q', 't-valor', 't-taxa'].forEach(id => iEl(id).addEventListener('input', iRecalc));
+['tf-ativo', 'tf-de', 'tf-para', 'tf-q', 'tf-taxa', 'i-qtd', 'i-preco', 'i-taxas', 'i-valor', 'i-ir', 'i-cambio', 'i-moeda', 't-sai', 't-sai-q', 't-entra', 't-entra-q', 't-valor', 't-taxa'].forEach(id => iEl(id).addEventListener('input', iRecalc));
 iEl('i-tipo').addEventListener('input', iRecalc);
 iEl('i-banco').addEventListener('change', () => { if (!iMexeTouched) { iEl('i-mexe').checked = mexePadrao(); iRecalc(); } });
 iEl('i-kind').addEventListener('click', e => { if (e.target.closest('[data-kind=conta]')) swap('#/novo'); });
@@ -2428,7 +2453,9 @@ iEl('iform').addEventListener('submit', e => {
     if (norm(de) === norm(para)) return toast('Origem e destino são o mesmo lugar');
     if (!(q > 0)) return toast('Informe a quantidade enviada');
     if (tx < 0 || tx >= q) return toast('A taxa precisa ser menor que a quantidade');
-    const o = pmEm(at, de), custo = Math.round(q * o.pm * 100) / 100, tipo = o.tipo || 'Crypto';
+    const o = pmEm(at, de);
+    if (o.qtd - q < -1e-9 && !confirmaNeg(`${at} em ${de}`, o.qtd)) return;
+    const custo = Math.round(q * o.pm * 100) / 100, tipo = o.tipo || 'Crypto';
     const base = { data, ativo: at, tipo, op:'Transferência', taxas:0, moeda:'BRL', mexe:false };
     enqueue('add', { ...base, id: uid(), banco: de, qtd: -q, preco: o.pm, total: -custo, totalBrl: -custo, obs: `Transferência ${de} → ${para}${obs ? ' · ' + obs : ''}` }, 'inv');
     enqueue('add', { ...base, id: uid(), banco: para, qtd: q - tx, preco: custo / (q - tx), total: custo, totalBrl: custo, obs: `Transferência ${de} → ${para}${tx ? ` (taxa ${nfQ.format(tx)} ${at})` : ''}${obs ? ' · ' + obs : ''}` }, 'inv');
@@ -2455,6 +2482,12 @@ iEl('iform').addEventListener('submit', e => {
   if (iOp === 'Taxa' || iOp === 'Desdobramento') { if (!(c.q > 0)) return toast('Informe a quantidade'); }
   else if (simpleMode()) { if (!(c.v > 0)) { iEl('i-valor').focus(); return toast('Informe o valor'); } }
   else { if (!(c.q > 0)) { iEl('i-qtd').focus(); return toast('Informe a quantidade'); } if (!(c.preco > 0)) { iEl('i-preco').focus(); return toast('Informe o preço unitário'); } }
+  if (iOp === 'Rendimento' && simpleMode() && -c.taxas >= c.v) { iEl('i-ir').focus(); return toast('O imposto precisa ser menor que o valor recebido'); }
+  if (iOp === 'Taxa' || (iOp === 'Venda' && !simpleMode())) {
+    const conta = r => r && norm(r.ativo) === norm(ativo) && (r.op !== 'Rendimento' || rendEmUnidades(r));
+    const disp = (cart.find(a => norm(a.ativo) === norm(ativo)) || { qtd:0 }).qtd - (conta(iOrig) ? +iOrig.qtd : 0);
+    if (disp + c.qtd < -1e-9 && !confirmaNeg(ativo, disp)) return;
+  }
   let totalBrl = moeda === 'BRL' ? c.total : null;
   if (moeda !== 'BRL') {
     if (c.cambio > 0) totalBrl = Math.round(c.total * c.cambio * 100) / 100;
