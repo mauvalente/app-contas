@@ -88,7 +88,7 @@ Anote o endereço, sem barra no final. Ele é usado no passo 2.
 - Na planilha, negrito fica como `*texto*` e itálico como `_texto_`.
 - Na planilha, a coluna **H (Situação)** mostra Pago, A pagar, Recebido ou A receber. Registros antigos sem situação contam como pagos.
 - Colunas **J (Forma)**, **K (Cartão)** e **L (Vencimento da fatura)**. Ao levar os dados para a planilha de gastos: some as categorias **sem** as linhas "Fatura do cartão", para não contar o mesmo gasto duas vezes. A coluna L diz em qual boleto cada compra no crédito será paga.
-- Ao atualizar os arquivos do app, aumente o número em `CACHE = 'contas-v17'` no `sw.js` para os celulares baixarem a versão nova.
+- Ao atualizar os arquivos do app, aumente o número em `CACHE = 'contas-v18'` no `sw.js` para os celulares baixarem a versão nova.
 
 ## Compras parceladas
 
@@ -122,7 +122,8 @@ No app:
 - **Troca** (ex.: USDT → BTC): uma tela só; o app grava a venda de um e a compra do outro.
 - **Transferir** (ex.: Binance → Autocustódia): mudou de lugar, não é compra nem venda. O app grava duas linhas com operação **Transferência**: a saída (quantidade negativa) no banco de origem e a chegada no destino, com o custo pelo preço médio da origem. A taxa da rede (em unidades do ativo) reduz o que chega, sem mudar o custo. Não mexe no saldo do mês. Precisa do script **v8**.
 - **Mexe na conta**: marque quando o dinheiro saiu do banco (ou voltou para ele). Só esses entram no saldo do mês. Compra paga com saldo da corretora e proventos que ficam lá não mexem no saldo.
-- Os valores são pelo custo (quanto foi investido); cotação do dia fica para depois.
+- **Cotações (script v9):** o script cria a aba **Cotações** na planilha de investimentos e inclui sozinho os ativos abertos com fórmulas `GOOGLEFINANCE` (FII/ação → `BVMF:TICKER`, cripto → `CURRENCY:XXXBRL`, exterior → ticker em USD convertido pelo câmbio; WBTC usa BTC, USDT/USDC usam o dólar). Se um código vier errado, corrija a coluna **Código Google**; para ignorar um ativo, apague a linha. Em *Arquivo → Configurações → Cálculo*, escolha **Na alteração e a cada hora** para atualizar com a planilha fechada.
+- No app: valor atual e resultado (R$ e %) por ativo, no total, nos balões e na tela inicial. Sem cotação (ou renda fixa), vale o custo/saldo. Cotação com mais de 4 dias aparece com ⚠.
 
 ## Testar no computador
 

@@ -45,7 +45,7 @@ const SESSAO_DIAS = 180;
 
 // Versão do script: o app avisa quando a publicada for mais antiga que a que ele espera.
 // Aumente junto com SCRIPT_MIN no index.html sempre que o script ganhar campos novos.
-const SCRIPT_VERSAO = 8;
+const SCRIPT_VERSAO = 9;
 
 const HEADERS = ['ID', 'Data', 'Descrição', 'Tipo', 'Categoria', 'Valor', 'Criado em', 'Situação', 'Avisos',
                  'Forma', 'Cartão', 'Vencimento da fatura', 'Parcela', 'Grupo da parcela', 'Recorrente'];
@@ -87,6 +87,10 @@ function doPost(e) {
         if (body.inv) {
           try { out.inv = invList_(user); }          // null = esta pessoa não usa investimentos
           catch (err) { out.inv = null; out.invErro = String(err && err.message || err); }
+          if (out.inv) {                              // cotações (aba "Cotações", fórmulas GOOGLEFINANCE)
+            try { out.cot = cotacoes_(user, out.inv); }
+            catch (err) { out.cotErro = String(err && err.message || err); }
+          }
         }
         return json_(out);
       }
@@ -353,6 +357,76 @@ function invSheet_(user) {
     sh.getRange(1, 1, 1, INV_HEADERS.length).setFontWeight('bold');
   }
   return sh;
+}
+
+/* ---------- Cotações (GOOGLEFINANCE) ----------
+ * Aba "Cotações" na planilha de investimentos: uma linha por ativo. O script inclui sozinho os ativos abertos
+ * com o código sugerido; se algum vier errado, corrija a coluna "Código Google" (ou apague a linha para ignorar).
+ * Para atualizar com a planilha fechada: Arquivo → Configurações → Cálculo → "Na alteração e a cada hora".
+ */
+const COT_ABA = 'Cotações';
+const COT_HEADERS = ['Ativo', 'Código Google', 'Preço', 'Moeda', 'Preço R$', 'Último negócio'];
+const COT_EQUIV = { WBTC: 'CURRENCY:BTCBRL', USDT: 'CURRENCY:USDBRL', USDC: 'CURRENCY:USDBRL' };
+
+function cotSugestao_(ativo, tipo) {
+  const a = String(ativo).trim().toUpperCase(), t = String(tipo || '');
+  if (/renda fixa|previd|tesouro|cdb|lci|lca|caixinha|poupan/i.test(t)) return null;          // renda fixa: vale o saldo
+  if (/cript|crypto/i.test(t)) {
+    if (COT_EQUIV[a]) return { codigo: COT_EQUIV[a], moeda: 'BRL' };
+    return /^[A-Z0-9]{2,10}$/.test(a) ? { codigo: 'CURRENCY:' + a + 'BRL', moeda: 'BRL' } : null;
+  }
+  if (/d[oó]lar|exterior|usd|rv\s*-/i.test(t)) return /^[A-Z.]{1,6}$/.test(a) ? { codigo: a, moeda: 'USD' } : null;
+  return /^[A-Z]{4}\d{1,2}[A-Z]?$/.test(a) ? { codigo: 'BVMF:' + a, moeda: 'BRL' } : null;              // FIIs, ações, ETFs da B3
+}
+
+function cotacoes_(user, inv) {
+  const ss = invSheet_(user).getParent();
+  let cs = ss.getSheetByName(COT_ABA);
+  if (!cs) {
+    cs = ss.insertSheet(COT_ABA);
+    cs.getRange(1, 1, 1, COT_HEADERS.length).setValues([COT_HEADERS]).setFontWeight('bold');
+    cs.setFrozenRows(1);
+  }
+  // posição de cada ativo (mesma regra do app: rendimento só soma quantidade em cripto)
+  const pos = {};
+  inv.forEach(function (r) {
+    const p = pos[r.ativo] || (pos[r.ativo] = { qtd: 0, tipo: r.tipo });
+    if (r.op !== 'Rendimento' || /cript|crypto/i.test(r.tipo)) p.qtd += Number(r.qtd) || 0;
+    if (r.tipo) p.tipo = r.tipo;
+  });
+  let last = cs.getLastRow();
+  const tem = {};
+  if (last >= 2) cs.getRange(2, 1, last - 1, 1).getValues().forEach(function (v) { tem[String(v[0]).trim().toUpperCase()] = true; });
+  const novas = [];
+  Object.keys(pos).forEach(function (a) {
+    if (pos[a].qtd <= 1e-9 || tem[a.toUpperCase()]) return;
+    const sug = cotSugestao_(a, pos[a].tipo);
+    if (!sug) return;
+    const n = last + 1 + novas.length;
+    novas.push([a, sug.codigo, '=IFERROR(GOOGLEFINANCE(B' + n + '),"")', sug.moeda,
+      '=IF(C' + n + '="","",IF(D' + n + '="BRL",C' + n + ',IFERROR(C' + n + '*GOOGLEFINANCE("CURRENCY:"&D' + n + '&"BRL"),"")))',
+      '=IF(LEFT(B' + n + ',9)="CURRENCY:","",IFERROR(GOOGLEFINANCE(B' + n + ',"tradetime"),""))']);
+  });
+  if (novas.length) {
+    cs.getRange(last + 1, 1, novas.length, COT_HEADERS.length).setValues(novas);
+    cs.getRange(last + 1, 3, novas.length, 1).setNumberFormat('#,##0.00######');
+    cs.getRange(last + 1, 5, novas.length, 1).setNumberFormat('#,##0.00######');
+    cs.getRange(last + 1, 6, novas.length, 1).setNumberFormat('dd/mm/yyyy hh:mm');
+    SpreadsheetApp.flush();
+    last += novas.length;
+  }
+  const out = {}, tz = Session.getScriptTimeZone();
+  if (last < 2) return out;
+  cs.getRange(2, 1, last - 1, COT_HEADERS.length).getValues().forEach(function (v) {
+    const a = String(v[0]).trim();
+    if (!a) return;
+    const brl = Number(v[4]), px = Number(v[2]);
+    out[a] = { codigo: String(v[1] || ''), moeda: String(v[3] || 'BRL'),
+      preco: v[4] !== '' && isFinite(brl) && brl > 0 ? brl : null,
+      precoMoeda: v[2] !== '' && isFinite(px) && px > 0 ? px : null,
+      data: v[5] instanceof Date ? Utilities.formatDate(v[5], tz, "yyyy-MM-dd'T'HH:mm") : null };
+  });
+  return out;
 }
 
 function invList_(user) {
